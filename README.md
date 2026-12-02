@@ -22,3 +22,18 @@ JDK 25, Node 20+. See `docs/PLAN.md` for the roadmap.
 
 ## Workflow
 One branch per feature (`feat/...`, `chore/...`), merged to `main` through a pull request.
+
+## Run (development)
+```bash
+# 1. Build the backend JAR (uses the Maven wrapper, no Maven install needed)
+cd backend && ./mvnw package -DskipTests
+# 2. Build the UI
+cd ../frontend && npm install && npm run build
+# 3. Start the desktop app (it launches the backend by itself)
+cd ../desktop && npm install && npm start
+```
+For hot reload of the UI: run `npm run dev` in `frontend/`, then `npm run dev` in `desktop/`.
+The backend needs `java` on PATH (or `JAVA_HOME` set).
+
+## Tests
+`backend`: `./mvnw test` · `frontend`: `npm test` · `desktop`: `npm test`
