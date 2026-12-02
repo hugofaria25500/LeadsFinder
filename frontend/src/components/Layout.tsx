@@ -32,7 +32,7 @@ export function Layout() {
 
   return (
     <div className="flex h-screen">
-      <nav className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white px-3 py-5">
+      <nav className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-surface px-3 py-5">
         <div className="mb-6 flex items-center gap-2.5 px-3">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">L</span>
           <span className="text-base font-semibold tracking-tight">LeadsFinder</span>

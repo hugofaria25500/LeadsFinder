@@ -34,7 +34,7 @@ export function CategoryDialog({ existing, onClose }: { existing?: Category; onC
           <div className="flex gap-2">
             {COLOR_NAMES.map((c) => (
               <button key={c} type="button" aria-label={c} onClick={() => setColor(c)}
-                className={`h-7 w-7 rounded-full ${COLOR_STYLE[c].dot} ${color === c ? 'ring-2 ring-slate-900 ring-offset-2' : ''}`} />
+                className={`h-7 w-7 rounded-full ${COLOR_STYLE[c].dot} ${color === c ? 'ring-2 ring-slate-900 ring-offset-2 ring-offset-surface' : ''}`} />
             ))}
           </div>
         </div>
