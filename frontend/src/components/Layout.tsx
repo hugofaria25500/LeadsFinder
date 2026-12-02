@@ -1,7 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom'
 
 // Sidebar entries. Later steps add Leads, Pipeline, Search and Map here.
-const links = [{ to: '/', label: 'Dashboard' }]
+const links = [
+  { to: '/', label: 'Dashboard' },
+  { to: '/leads', label: 'Leads' },
+]
 
 /** App shell: fixed sidebar on the left, the current page (<Outlet />) on the right. */
 export function Layout() {
