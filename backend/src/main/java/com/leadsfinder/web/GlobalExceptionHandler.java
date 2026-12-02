@@ -1,7 +1,5 @@
 package com.leadsfinder.web;
 
-import com.leadsfinder.analyzer.UnsafeUrlException;
-import com.leadsfinder.http.ExternalServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -28,18 +26,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(BadRequestException.class)
     public ProblemDetail handleBadRequest(BadRequestException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-    }
-
-    @ExceptionHandler(UnsafeUrlException.class)
-    public ProblemDetail handleUnsafeUrl(UnsafeUrlException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-    }
-
-    /** An outside service failed: 502, with a generic message (details only in the log). */
-    @ExceptionHandler(ExternalServiceException.class)
-    public ProblemDetail handleExternal(ExternalServiceException ex) {
-        log.warn("External service problem: {}", ex.getMessage());
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, "The external service is unavailable, try again later");
     }
 
     /** Anything unexpected: log the details, but tell the client nothing about internals. */

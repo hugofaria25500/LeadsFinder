@@ -1,0 +1,150 @@
+package com.leadsfinder.crm;
+
+import com.leadsfinder.crm.Dtos.CompanyRequest;
+import com.leadsfinder.web.NotFoundException;
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Business logic for companies and their notes. Controllers call this; this calls the repositories. */
+@Service
+@Transactional
+public class CompanyService {
+
+    // Only these columns may be used for sorting, so clients cannot sort by arbitrary fields.
+    private static final Set<String> SORTABLE = Set.of("name", "status", "value", "nextFollowUp", "updatedAt", "createdAt");
+    private static final int MAX_PAGE_SIZE = 100;
+
+    private final CompanyRepository companies;
+    private final CompanyNoteRepository notes;
+    private final CategoryService categories;
+
+    public CompanyService(CompanyRepository companies, CompanyNoteRepository notes, CategoryService categories) {
+        this.companies = companies;
+        this.notes = notes;
+        this.categories = categories;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Company> search(Long categoryId, String text, CompanyStatus status,
+                                int page, int size, String sortBy, boolean desc) {
+        // Clamp the inputs so a client cannot ask for a huge page or a negative one.
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        String field = SORTABLE.contains(sortBy) ? sortBy : "updatedAt";
+        // "id" is a tie-breaker: without it, rows with equal values could repeat or vanish between pages.
+        Sort sort = Sort.by(desc ? Sort.Direction.DESC : Sort.Direction.ASC, field).and(Sort.by("id"));
+        return companies.findAll(filter(categoryId, text, status), PageRequest.of(Math.max(page, 0), safeSize, sort));
+    }
+
+    @Transactional(readOnly = true)
+    public Company get(Long id) {
+        return companies.findById(id).orElseThrow(() -> new NotFoundException("Company " + id + " not found"));
+    }
+
+    public Company create(CompanyRequest request) {
+        categories.get(request.categoryId()); // 404 if the category does not exist
+        Company company = new Company();
+        apply(company, request);
+        return companies.save(company);
+    }
+
+    public Company update(Long id, CompanyRequest request) {
+        Company company = get(id);
+        categories.get(request.categoryId());
+        CompanyStatus before = company.getStatus();
+        apply(company, request);
+        logStatusChange(company, before);
+        return company; // saved automatically at the end of the transaction
+    }
+
+    /** Quick status change (used by the dropdown in the table). */
+    public Company changeStatus(Long id, CompanyStatus status) {
+        Company company = get(id);
+        CompanyStatus before = company.getStatus();
+        company.setStatus(status);
+        logStatusChange(company, before);
+        return company;
+    }
+
+    public void delete(Long id) {
+        Company company = get(id);
+        notes.deleteByCompanyId(id); // SQLite foreign keys are not enforced by default, so clean up ourselves
+        companies.delete(company);
+    }
+
+    // ---------- notes ----------
+
+    @Transactional(readOnly = true)
+    public List<CompanyNote> notesOf(Long companyId) {
+        get(companyId);
+        return notes.findByCompanyIdOrderByCreatedAtDescIdDesc(companyId);
+    }
+
+    public CompanyNote addNote(Long companyId, String content) {
+        get(companyId);
+        return notes.save(new CompanyNote(companyId, content.trim(), false));
+    }
+
+    public void deleteNote(Long companyId, Long noteId) {
+        CompanyNote note = notes.findById(noteId).filter(n -> n.getCompanyId().equals(companyId))
+                .orElseThrow(() -> new NotFoundException("Note " + noteId + " not found"));
+        notes.delete(note);
+    }
+
+    // ---------- helpers ----------
+
+    /** Optional filters: category, free text over name/contact/opportunity, exact status. */
+    private Specification<Company> filter(Long categoryId, String text, CompanyStatus status) {
+        return (root, query, cb) -> {
+            List<Predicate> parts = new ArrayList<>();
+            if (categoryId != null) {
+                parts.add(cb.equal(root.get("categoryId"), categoryId));
+            }
+            if (text != null && !text.isBlank()) {
+                // Escape LIKE wildcards typed by the user so "%" is searched literally.
+                String escaped = text.trim().toLowerCase().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+                String pattern = "%" + escaped + "%";
+                parts.add(cb.or(
+                        cb.like(cb.lower(root.get("name")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("contactName")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("opportunity")), pattern, '\\')));
+            }
+            if (status != null) {
+                parts.add(cb.equal(root.get("status"), status));
+            }
+            return cb.and(parts.toArray(new Predicate[0]));
+        };
+    }
+
+    /** Adds an automatic timeline entry when the status really changed. */
+    private void logStatusChange(Company company, CompanyStatus before) {
+        if (before != company.getStatus()) {
+            notes.save(new CompanyNote(company.getId(), "Status: " + before + " → " + company.getStatus(), true));
+        }
+    }
+
+    /** Copies the request onto the entity. Blank text becomes null; an unset status keeps its current value. */
+    private void apply(Company company, CompanyRequest r) {
+        company.setCategoryId(r.categoryId());
+        company.setName(r.name().trim());
+        company.setContactName(blankToNull(r.contactName()));
+        company.setPhone(blankToNull(r.phone()));
+        company.setEmail(blankToNull(r.email()));
+        company.setWebsite(blankToNull(r.website()));
+        company.setOpportunity(blankToNull(r.opportunity()));
+        company.setValue(r.value());
+        company.setNextFollowUp(r.nextFollowUp()); // null clears the follow-up
+        if (r.status() != null) company.setStatus(r.status());
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+}

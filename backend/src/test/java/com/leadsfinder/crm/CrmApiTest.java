@@ -1,0 +1,206 @@
+package com.leadsfinder.crm;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+@SpringBootTest(properties = {"LEADS_API_TOKEN=test-token", "LEADS_DB_PATH=target/test-crm.db"})
+@AutoConfigureMockMvc
+class CrmApiTest {
+
+    @Autowired MockMvc mvc;
+    @Autowired CompanyRepository companies;
+    @Autowired CompanyNoteRepository notes;
+    @Autowired CategoryRepository categories;
+
+    @BeforeEach
+    void clean() {
+        notes.deleteAll();
+        companies.deleteAll();
+        categories.deleteAll();
+    }
+
+    private MockHttpServletRequestBuilder authed(MockHttpServletRequestBuilder b) {
+        return b.header("X-Api-Token", "test-token");
+    }
+
+    private MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder b, String body) {
+        return authed(b).contentType(MediaType.APPLICATION_JSON).content(body);
+    }
+
+    /** Extracts the numeric "id" from a JSON response body. */
+    private static long idOf(String body) {
+        return Long.parseLong(body.replaceAll(".*?\"id\":(\\d+).*", "$1"));
+    }
+
+    private long newCategory(String name) throws Exception {
+        String body = mvc.perform(json(post("/api/categories"), "{\"name\":\"" + name + "\",\"color\":\"indigo\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return idOf(body);
+    }
+
+    private long newCompany(long categoryId, String extraJson) throws Exception {
+        String body = mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + categoryId + "," + extraJson + "}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return idOf(body);
+    }
+
+    // ---------- categories ----------
+
+    @Test
+    void categoriesCanBeCreatedRenamedAndListedWithCounts() throws Exception {
+        long id = newCategory("Dental clinics");
+        newCompany(id, "\"name\":\"Clinica Sol\"");
+        newCompany(id, "\"name\":\"Clinica Lua\",\"status\":\"WON\"");
+
+        mvc.perform(authed(get("/api/categories")))
+                .andExpect(jsonPath("$[0].name").value("Dental clinics"))
+                .andExpect(jsonPath("$[0].companyCount").value(2))
+                .andExpect(jsonPath("$[0].openCount").value(1)); // the won one is not open
+
+        mvc.perform(json(put("/api/categories/" + id), "{\"name\":\"Dentists\",\"color\":\"rose\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Dentists"));
+    }
+
+    @Test
+    void duplicateAndInvalidCategoriesAreRejected() throws Exception {
+        newCategory("Clinics");
+        mvc.perform(json(post("/api/categories"), "{\"name\":\"clinics\",\"color\":\"blue\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/categories"), "{\"name\":\"\",\"color\":\"blue\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/categories"), "{\"name\":\"X\",\"color\":\"<script>\"}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deletingACategoryDeletesItsCompaniesAndNotes() throws Exception {
+        long cat = newCategory("Temp");
+        long company = newCompany(cat, "\"name\":\"A\"");
+        mvc.perform(json(post("/api/companies/" + company + "/notes"), "{\"content\":\"hello\"}")).andExpect(status().isCreated());
+
+        mvc.perform(authed(delete("/api/categories/" + cat))).andExpect(status().isNoContent());
+
+        org.junit.jupiter.api.Assertions.assertEquals(0, companies.count());
+        org.junit.jupiter.api.Assertions.assertEquals(0, notes.count());
+    }
+
+    // ---------- companies ----------
+
+    @Test
+    void companyCrudAndValidation() throws Exception {
+        long cat = newCategory("Clinics");
+        long id = newCompany(cat, "\"name\":\"  Clinica Sol \",\"opportunity\":\"New website\",\"value\":1500,\"website\":\"https://sol.pt\"");
+
+        mvc.perform(authed(get("/api/companies/" + id)))
+                .andExpect(jsonPath("$.name").value("Clinica Sol")) // trimmed
+                .andExpect(jsonPath("$.status").value("NEW"))
+                .andExpect(jsonPath("$.value").value(1500));
+
+        mvc.perform(json(put("/api/companies/" + id), "{\"categoryId\":" + cat + ",\"name\":\"Clinica Lua\",\"value\":2000}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Clinica Lua"));
+
+        // invalid input: empty name, javascript: website, negative value, unknown category
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"website\":\"javascript:alert(1)\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"value\":-5}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":99999,\"name\":\"X\"}")).andExpect(status().isNotFound());
+
+        mvc.perform(authed(delete("/api/companies/" + id))).andExpect(status().isNoContent());
+        mvc.perform(authed(get("/api/companies/" + id))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void listFiltersByCategoryTextAndStatusAndTreatsPercentLiterally() throws Exception {
+        long a = newCategory("A");
+        long b = newCategory("B");
+        newCompany(a, "\"name\":\"Alpha\",\"contactName\":\"Maria\"");
+        newCompany(a, "\"name\":\"Beta\",\"status\":\"WON\"");
+        newCompany(b, "\"name\":\"Gamma\"");
+
+        mvc.perform(authed(get("/api/companies?categoryId=" + a))).andExpect(jsonPath("$.total").value(2));
+        mvc.perform(authed(get("/api/companies?categoryId=" + a + "&q=mari"))).andExpect(jsonPath("$.total").value(1));
+        mvc.perform(authed(get("/api/companies?status=WON"))).andExpect(jsonPath("$.items[0].name").value("Beta"));
+        mvc.perform(authed(get("/api/companies?q=%25"))).andExpect(jsonPath("$.total").value(0)); // "%" is not a wildcard
+        mvc.perform(authed(get("/api/companies?sort=password"))).andExpect(status().isOk());      // unknown sort falls back
+    }
+
+    @Test
+    void paginationIsStableWhenSortValuesTie() throws Exception {
+        long cat = newCategory("C");
+        for (int i = 0; i < 5; i++) newCompany(cat, "\"name\":\"Same\"");
+        // all five tie on "name": pages of 2 must still show five DIFFERENT rows
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (int page = 0; page < 3; page++) {
+            String body = mvc.perform(authed(get("/api/companies?sort=name&size=2&page=" + page)))
+                    .andReturn().getResponse().getContentAsString();
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"id\":(\\d+)").matcher(body);
+            while (m.find()) seen.add(Long.parseLong(m.group(1)));
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(5, seen.size());
+    }
+
+    // ---------- status, notes, dashboard ----------
+
+    @Test
+    void statusChangesAddAutomaticTimelineEntries() throws Exception {
+        long id = newCompany(newCategory("C"), "\"name\":\"A\"");
+
+        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"MEETING\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("MEETING"));
+        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"MEETING\"}")); // same again: no new entry
+
+        mvc.perform(authed(get("/api/companies/" + id + "/notes")))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].automatic").value(true))
+                .andExpect(jsonPath("$[0].content").value("Status: NEW → MEETING"));
+    }
+
+    @Test
+    void notesCanBeAddedAndDeleted() throws Exception {
+        long id = newCompany(newCategory("C"), "\"name\":\"A\"");
+        String note = mvc.perform(json(post("/api/companies/" + id + "/notes"), "{\"content\":\"Call on Monday\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        mvc.perform(json(post("/api/companies/" + id + "/notes"), "{\"content\":\"   \"}")).andExpect(status().isBadRequest());
+
+        mvc.perform(authed(get("/api/companies/" + id + "/notes"))).andExpect(jsonPath("$[0].content").value("Call on Monday"));
+        mvc.perform(authed(delete("/api/companies/" + id + "/notes/" + idOf(note)))).andExpect(status().isNoContent());
+        mvc.perform(authed(get("/api/companies/" + id + "/notes"))).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void dashboardSumsValuesAndListsOverdueFollowUps() throws Exception {
+        long cat = newCategory("Clinics");
+        newCompany(cat, "\"name\":\"Open\",\"value\":1000,\"nextFollowUp\":\"2020-01-01\"");
+        newCompany(cat, "\"name\":\"Won\",\"value\":3000,\"status\":\"WON\",\"nextFollowUp\":\"2020-01-01\"");
+        newCompany(cat, "\"name\":\"Future\",\"value\":500,\"nextFollowUp\":\"2999-01-01\"");
+
+        mvc.perform(authed(get("/api/dashboard")))
+                .andExpect(jsonPath("$.totalCompanies").value(3))
+                .andExpect(jsonPath("$.openCompanies").value(2))
+                .andExpect(jsonPath("$.openValue").value(1500))
+                .andExpect(jsonPath("$.wonValue").value(3000))
+                .andExpect(jsonPath("$.byStatus.WON").value(1))
+                .andExpect(jsonPath("$.followUpsDue.length()").value(1))      // won and future are excluded
+                .andExpect(jsonPath("$.followUpsDue[0].name").value("Open"))
+                .andExpect(jsonPath("$.followUpsDue[0].categoryName").value("Clinics"));
+    }
+
+    @Test
+    void everythingNeedsTheToken() throws Exception {
+        mvc.perform(get("/api/categories")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/companies")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/dashboard")).andExpect(status().isUnauthorized());
+    }
+}

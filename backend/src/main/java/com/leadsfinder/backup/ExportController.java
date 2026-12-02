@@ -1,10 +1,14 @@
 package com.leadsfinder.backup;
 
-import com.leadsfinder.lead.Lead;
-import com.leadsfinder.lead.LeadRepository;
+import com.leadsfinder.crm.Category;
+import com.leadsfinder.crm.CategoryRepository;
+import com.leadsfinder.crm.Company;
+import com.leadsfinder.crm.CompanyRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -13,32 +17,34 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Downloads all leads as a CSV file. */
+/** Downloads all companies as a CSV file (opens in Excel / Google Sheets). */
 @RestController
 public class ExportController {
 
     private static final List<String> HEADER = Arrays.asList(
-            "Name", "Category", "Address", "City", "Phone", "Email", "Website", "Website status", "Site quality",
-            "Site score", "Opportunity score", "Status", "Next follow-up", "Source", "Created");
+            "Category", "Company", "Contact", "Phone", "Email", "Website", "Opportunity", "Value (EUR)",
+            "Status", "Next follow-up", "Created");
 
-    private final LeadRepository repository;
+    private final CompanyRepository companies;
+    private final CategoryRepository categories;
 
-    public ExportController(LeadRepository repository) {
-        this.repository = repository;
+    public ExportController(CompanyRepository companies, CategoryRepository categories) {
+        this.companies = companies;
+        this.categories = categories;
     }
 
-    @GetMapping("/api/export/leads.csv")
-    public ResponseEntity<byte[]> exportLeads() {
+    @GetMapping("/api/export/companies.csv")
+    public ResponseEntity<byte[]> export() {
+        Map<Long, String> names = categories.findAll().stream().collect(Collectors.toMap(Category::getId, Category::getName));
         StringBuilder csv = new StringBuilder("﻿"); // BOM so Excel reads UTF-8 accents correctly
         csv.append(CsvWriter.row(HEADER));
-        for (Lead l : repository.findAll(Sort.by(Sort.Direction.DESC, "opportunityScore"))) {
+        for (Company c : companies.findAll(Sort.by("categoryId", "name"))) {
             csv.append(CsvWriter.row(Arrays.asList(
-                    l.getName(), l.getCategory(), l.getAddress(), l.getCity(), l.getPhone(), l.getEmail(),
-                    l.getWebsite(), l.getWebsiteStatus(), l.getSiteQuality(), l.getSiteScore(),
-                    l.getOpportunityScore(), l.getStatus(), l.getNextFollowUp(), l.getSource(), l.getCreatedAt())));
+                    names.get(c.getCategoryId()), c.getName(), c.getContactName(), c.getPhone(), c.getEmail(),
+                    c.getWebsite(), c.getOpportunity(), c.getValue(), c.getStatus(), c.getNextFollowUp(), c.getCreatedAt())));
         }
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("leads.csv").build().toString())
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("companies.csv").build().toString())
                 .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
                 .body(csv.toString().getBytes(StandardCharsets.UTF_8));
     }
