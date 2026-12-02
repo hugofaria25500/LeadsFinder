@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CompanyService {
 
     // Only these columns may be used for sorting, so clients cannot sort by arbitrary fields.
-    private static final Set<String> SORTABLE = Set.of("name", "status", "leadDate", "nextFollowUp", "updatedAt", "createdAt");
+    private static final Set<String> SORTABLE = Set.of("name", "status", "leadDate", "potential", "nextFollowUp", "updatedAt", "createdAt");
     private static final int MAX_PAGE_SIZE = 100;
 
     private final CompanyRepository companies;
@@ -160,6 +160,7 @@ public class CompanyService {
         company.setEmail(blankToNull(r.email()));
         company.setWebsite(blankToNull(r.website()));
         company.setLocation(blankToNull(r.location()));
+        company.setPotential(r.potential());
         company.setNotes(blankToNull(r.notes()));
         company.setLeadDate(r.leadDate());
         company.setNextFollowUp(r.nextFollowUp()); // null clears the follow-up

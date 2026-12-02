@@ -100,20 +100,23 @@ class CrmApiTest {
     @Test
     void companyCrudAndValidation() throws Exception {
         long cat = newCategory("Clinics");
-        long id = newCompany(cat, "\"name\":\"  Clinica Sol \",\"notes\":\"New website\",\"location\":\"Porto\",\"website\":\"https://sol.pt\"");
+        long id = newCompany(cat, "\"name\":\"  Clinica Sol \",\"notes\":\"New website\",\"location\":\"Porto\",\"potential\":8,\"website\":\"https://sol.pt\"");
 
         mvc.perform(authed(get("/api/companies/" + id)))
                 .andExpect(jsonPath("$.name").value("Clinica Sol")) // trimmed
                 .andExpect(jsonPath("$.status").value("NEW"))
                 .andExpect(jsonPath("$.notes").value("New website"))
                 .andExpect(jsonPath("$.location").value("Porto"))
+                .andExpect(jsonPath("$.potential").value(8))
                 .andExpect(jsonPath("$.leadDate").value("2026-01-15"));
 
         mvc.perform(json(put("/api/companies/" + id), "{\"categoryId\":" + cat + ",\"name\":\"Clinica Lua\",\"email\":\"a@b.pt\",\"leadDate\":\"2026-02-01\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Clinica Lua"));
 
-        // invalid input: empty name, javascript: website, no phone/email, no date, unknown category
+        // invalid input: potential above 10, javascript: website, no phone/email, no date, unknown category
         mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"phone\":\"9\",\"leadDate\":\"2026-01-01\",\"potential\":11}"))
+                .andExpect(status().isBadRequest());
         mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"phone\":\"9\",\"leadDate\":\"2026-01-01\",\"website\":\"javascript:alert(1)\"}"))
                 .andExpect(status().isBadRequest());
         mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"leadDate\":\"2026-01-01\"}")).andExpect(status().isBadRequest());

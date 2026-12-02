@@ -15,6 +15,7 @@ export const companyFormSchema = z
     email: z.union([z.literal(''), z.email('O email não é válido')]),
     website: z.string().max(500),
     location: z.string().max(200), // free text
+    potential: z.string().regex(/^(\d|10)?$/, 'O potencial vai de 0 a 10'), // "" = not rated
     notes: z.string().max(2000),
     leadDate: z.string().min(1, 'Indica a data da lead'), // yyyy-mm-dd from the date input
     status: z.enum(STATUSES),
@@ -48,6 +49,7 @@ export function toRequestBody(v: CompanyFormValues) {
     email: blankToNull(v.email),
     website: normalizeWebsite(v.website),
     location: blankToNull(v.location),
+    potential: v.potential === '' ? null : Number(v.potential),
     notes: blankToNull(v.notes),
     leadDate: v.leadDate,
     status: v.status,

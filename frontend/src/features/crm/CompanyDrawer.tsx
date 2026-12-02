@@ -6,7 +6,7 @@ import { Button, Drawer, Field, fieldClass } from '../../components/ui'
 import { addNote, deleteCompany, deleteNote, getCompany, listCategories, listNotes, saveCompany } from './api'
 import { formatDateTime, formatPhone, todayIso } from './format'
 import { companyFormSchema, type CompanyFormInput, type CompanyFormValues } from './schema'
-import { STATUSES, STATUS_LABEL, describeNote } from './types'
+import { STATUSES, STATUS_LABEL, describeNote, potentialStyle } from './types'
 import { Icon, type IconName } from '../../components/icons'
 
 interface Props {
@@ -25,10 +25,10 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
   const categories = useQuery({ queryKey: ['categories'], queryFn: listCategories })
   const existing = useQuery({ queryKey: ['company', companyId], queryFn: () => getCompany(companyId!), enabled: companyId !== null })
 
-  const { register, handleSubmit, reset, setValue, formState: { errors, submitCount } } = useForm<CompanyFormInput, unknown, CompanyFormValues>({
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors, submitCount } } = useForm<CompanyFormInput, unknown, CompanyFormValues>({
     resolver: zodResolver(companyFormSchema),
     defaultValues: {
-      categoryId: String(categoryId), name: '', contactName: '', phone: '', email: '', website: '', location: '',
+      categoryId: String(categoryId), name: '', contactName: '', phone: '', email: '', website: '', location: '', potential: '',
       notes: '', leadDate: todayIso(), status: 'NEW', nextFollowUp: '', // new leads start dated today
     },
   })
@@ -42,7 +42,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
     if (!c || !fresh) return
     reset({
       categoryId: String(c.categoryId), name: c.name, contactName: c.contactName ?? '', phone: formatPhone(c.phone ?? ''),
-      email: c.email ?? '', website: c.website ?? '', location: c.location ?? '', notes: c.notes ?? '',
+      email: c.email ?? '', website: c.website ?? '', location: c.location ?? '', potential: c.potential == null ? '' : String(c.potential), notes: c.notes ?? '',
       leadDate: c.leadDate, status: c.status, nextFollowUp: c.nextFollowUp ?? '',
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -115,6 +115,10 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
               <input type="date" className={fieldClass} {...register('nextFollowUp')} />
             </Field>
           </div>
+          <div>
+            <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500">Potencial (a tua avaliação, 0 a 10)</span>
+            <PotentialPicker value={watch('potential')} onChange={(v) => setValue('potential', v, { shouldDirty: true })} />
+          </div>
           <Field label="Notas" error={errors.notes?.message}>
             <textarea rows={3} maxLength={2000} className={`${fieldClass} resize-y`}
               placeholder="Ex: Site desatualizado, quer marcações online..." {...register('notes')} />
@@ -150,6 +154,24 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
 
       {companyId && <Timeline companyId={companyId} />}
     </Drawer>
+  )
+}
+
+/** Eleven buttons, 0 to 10. Click the chosen one again to clear the rating. */
+function PotentialPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Potencial">
+      {Array.from({ length: 11 }, (_, n) => {
+        const selected = value === String(n)
+        return (
+          <button key={n} type="button" aria-pressed={selected} onClick={() => onChange(selected ? '' : String(n))}
+            className={`h-9 w-9 rounded-lg text-sm font-semibold transition ${
+              selected ? potentialStyle(n) : 'bg-slate-50 text-slate-600 ring-1 ring-inset ring-slate-300 hover:ring-slate-400'}`}>
+            {n}
+          </button>
+        )
+      })}
+    </div>
   )
 }
 

@@ -34,6 +34,7 @@ public class Company {
     private String email;
     private String website;
     private String location;      // free text, e.g. "Porto"
+    private Integer potential;    // your own rating, 0 to 10 (null = not rated)
     @Column(length = 2000)
     private String notes;         // free-form notes about the lead
 
@@ -78,6 +79,8 @@ public class Company {
     public void setEmail(String email) { this.email = email; }
     public String getWebsite() { return website; }
     public void setWebsite(String website) { this.website = website; }
+    public Integer getPotential() { return potential; }
+    public void setPotential(Integer potential) { this.potential = potential; }
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
     public String getNotes() { return notes; }
