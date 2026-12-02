@@ -1,9 +1,53 @@
 /* Tailwind v4: a single import enables all utility classes. */
 @import 'tailwindcss';
 
-/* Same system font stack on every PC (no external font downloads: the app works offline). */
+/*
+ * DARK THEME. The components are written with the usual light-theme class names (slate-50 = page background,
+ * slate-900 = main text, ...). Instead of editing every class, the colour scale is redefined here so that the
+ * same names produce dark colours: slate is inverted (low numbers = dark surfaces, high numbers = light text)
+ * and the pastel badge colours become dark tints with light text.
+ */
 @theme {
   --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Surfaces: cards, sidebar, inputs, dialogs (use bg-surface) */
+  --color-surface: #151a23;
+
+  /* Neutral scale, inverted */
+  --color-slate-50: #0d1117;   /* page background, table header, hover */
+  --color-slate-100: #1b212c;  /* hover rows, neutral badges */
+  --color-slate-200: #283040;  /* borders */
+  --color-slate-300: #384155;  /* input outlines */
+  --color-slate-400: #6c768c;  /* placeholders, faint text */
+  --color-slate-500: #8b94a8;  /* secondary text */
+  --color-slate-600: #a9b0c0;
+  --color-slate-700: #c5cad7;
+  --color-slate-800: #dde1ea;
+  --color-slate-900: #f1f3f8;  /* main text */
+  --color-slate-950: #fafbfd;
+
+  /* Accent: soft backgrounds and readable text on dark */
+  --color-indigo-50: #1d2342;
+  --color-indigo-700: #a9b8ff;
+  --color-blue-50: #11233f;
+  --color-blue-700: #8fbaff;
+  --color-violet-50: #271c42;
+  --color-violet-700: #c8b5ff;
+  --color-amber-50: #33270f;
+  --color-amber-700: #f6c66f;
+  --color-emerald-50: #0e2b23;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-rose-50: #341822;
+  --color-rose-200: #5c2433;
+  --color-rose-600: #fb7185;
+  --color-rose-700: #fda4af;
+}
+
+/* Native controls (date picker, dropdown lists, scrollbars) also render dark. */
+html {
+  color-scheme: dark;
 }
 
 body {

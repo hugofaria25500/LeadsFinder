@@ -144,7 +144,7 @@ function Timeline({ companyId }: { companyId: number }) {
 
       <ul className="space-y-2">
         {notes.data?.map((n) => (
-          <li key={n.id} className={`rounded-lg px-3 py-2 text-sm ${n.automatic ? 'bg-slate-50 text-slate-500' : 'bg-white ring-1 ring-slate-200'}`}>
+          <li key={n.id} className={`rounded-lg px-3 py-2 text-sm ${n.automatic ? 'bg-slate-50 text-slate-500' : 'bg-surface ring-1 ring-slate-200'}`}>
             {/* Rendered as plain text: React escapes it, so notes can never inject HTML. */}
             <p className="whitespace-pre-wrap">{n.content}</p>
             <p className="mt-1 flex justify-between text-xs text-slate-400">

@@ -4,9 +4,9 @@ import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
 // ---------- Button ----------
 const VARIANTS = {
   primary: 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm',
-  secondary: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
+  secondary: 'bg-surface text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
   ghost: 'text-slate-600 hover:bg-slate-100',
-  danger: 'bg-white text-rose-600 ring-1 ring-inset ring-rose-200 hover:bg-rose-50',
+  danger: 'bg-surface text-rose-600 ring-1 ring-inset ring-rose-200 hover:bg-rose-50',
 } as const
 
 export function Button({
@@ -18,7 +18,7 @@ export function Button({
     <button
       {...props}
       className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface
         disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
     />
   )
@@ -27,7 +27,7 @@ export function Button({
 // ---------- Form pieces ----------
 /** Shared classes so every input, select and textarea looks identical. */
 export const fieldClass =
-  'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 ' +
+  'block w-full rounded-lg border-0 bg-surface px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 ' +
   'placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500'
 
 /** Label + input slot + error message. */
@@ -43,7 +43,7 @@ export function Field({ label, error, children }: { label: string; error?: strin
 
 // ---------- Layout pieces ----------
 export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
-  return <div className={`rounded-xl bg-white shadow-sm ring-1 ring-slate-200 ${className}`}>{children}</div>
+  return <div className={`rounded-xl bg-surface shadow-sm ring-1 ring-slate-200 ${className}`}>{children}</div>
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: string; actions?: ReactNode }) {
@@ -83,9 +83,9 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   useEscape(onClose)
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label={title}
-        className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl ring-1 ring-slate-200">
+        className="relative w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl ring-1 ring-slate-200">
         <h2 className="mb-5 text-lg font-semibold text-slate-900">{title}</h2>
         {children}
       </div>
@@ -98,9 +98,9 @@ export function Drawer({ title, onClose, children }: { title: string; onClose: (
   useEscape(onClose)
   return (
     <div className="fixed inset-0 z-40">
-      <div className="absolute inset-0 bg-slate-900/30" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <aside role="dialog" aria-modal="true" aria-label={title}
-        className="drawer-in absolute inset-y-0 right-0 flex w-full max-w-xl flex-col bg-white shadow-2xl">
+        className="drawer-in absolute inset-y-0 right-0 flex w-full max-w-xl flex-col bg-surface shadow-2xl">
         <header className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
           <button onClick={onClose} aria-label="Fechar" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
