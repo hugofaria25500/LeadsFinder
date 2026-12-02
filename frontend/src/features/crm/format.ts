@@ -17,6 +17,16 @@ export function todayIso(): string {
 /** A follow-up is overdue when its date is before today (ISO dates compare correctly as text). */
 export const isOverdue = (iso: string | null): boolean => iso !== null && iso < todayIso()
 
+/**
+ * Groups a phone number in threes for easy reading: "214046565" -> "214 046 565", "+351214046565" -> "+351 214 046 565".
+ * Text with letters (e.g. an extension) is left untouched so nothing typed is lost.
+ */
+export function formatPhone(text: string): string {
+  if (/[^\d\s+().-]/.test(text)) return text
+  const groups = text.replace(/\D/g, '').match(/.{1,3}/g) ?? []
+  return (text.trimStart().startsWith('+') ? '+' : '') + groups.join(' ')
+}
+
 /** "https://www.clinica.pt/contactos" -> "clinica.pt/contactos" (short text to show in a table). */
 export const shortUrl = (url: string): string => url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
 

@@ -6,7 +6,7 @@ import { Button, Card, EmptyState, PageHeader, fieldClass } from '../../componen
 import { changeStatus, deleteCategory, listCategories, listCompanies } from './api'
 import { CategoryDialog } from './CategoryDialog'
 import { CompanyDrawer } from './CompanyDrawer'
-import { formatDate, initials, isOverdue, shortUrl } from './format'
+import { formatDate, formatPhone, initials, isOverdue, shortUrl } from './format'
 import { StatusSelect } from './StatusSelect'
 import { COLOR_STYLE, STATUSES, STATUS_DOT, STATUS_LABEL, type ColorName, type Company, type Status } from './types'
 
@@ -215,7 +215,7 @@ function Row({ lead: c, color, onOpen, onStatus }: { lead: Company; color: Color
       </td>
       <td className="px-3 py-3 text-slate-600">{c.contactName ?? dash}</td>
       <td className="px-3 py-3">
-        {c.phone ? <a href={`tel:${c.phone}`} onClick={stop} className={linkClass}>{c.phone}</a> : dash}
+        {c.phone ? <a href={`tel:${c.phone.replace(/\s/g, '')}`} onClick={stop} className={`${linkClass} whitespace-nowrap`}>{formatPhone(c.phone)}</a> : dash}
       </td>
       <td className="px-3 py-3">
         {c.email ? <a href={`mailto:${c.email}`} onClick={stop} className={linkClass}>{c.email}</a> : dash}

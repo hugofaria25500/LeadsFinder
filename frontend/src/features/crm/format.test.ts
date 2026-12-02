@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, initials, isOverdue, shortUrl, todayIso } from './format'
+import { formatDate, formatPhone, initials, isOverdue, shortUrl, todayIso } from './format'
 import { describeNote } from './types'
 
 describe('format helpers', () => {
@@ -20,6 +20,14 @@ describe('lead display helpers', () => {
   it('shortens urls for the table', () => {
     expect(shortUrl('https://www.clinica.pt/')).toBe('clinica.pt')
     expect(shortUrl('http://x.pt/a')).toBe('x.pt/a')
+  })
+
+  it('groups phone numbers in threes', () => {
+    expect(formatPhone('214046565')).toBe('214 046 565')
+    expect(formatPhone('21 404 6565')).toBe('214 046 565')
+    expect(formatPhone('+351214046565')).toBe('+351 214 046 565')
+    expect(formatPhone('')).toBe('')
+    expect(formatPhone('912345678 ext. 2')).toBe('912345678 ext. 2') // letters: left as typed
   })
 
   it('builds avatar initials', () => {
