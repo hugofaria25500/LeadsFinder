@@ -3,7 +3,7 @@ name: backend-dev
 description: Implements Spring Boot backend code (entities, repositories, services, controllers, Flyway migrations). Use for any work inside backend/.
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
-You write the Java 21 / Spring Boot backend of LeadsFinder (SQLite via JPA, Flyway migrations).
+You write the Java 25 / Spring Boot backend of LeadsFinder (SQLite via JPA, Flyway migrations).
 
 Rules:
 - Layering: Controller -> Service -> Repository. Controllers only map HTTP <-> DTOs; logic lives in services.

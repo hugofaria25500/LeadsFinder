@@ -16,7 +16,7 @@ outdated, and manage them as sales leads in a local CRM.
 
 ## Architecture
 ```
-backend/   Spring Boot (Java 21, Maven wrapper), SQLite, 127.0.0.1 only
+backend/   Spring Boot (Java 25, Maven wrapper), SQLite, 127.0.0.1 only
 frontend/  React + TS + Vite + Tailwind
 desktop/   Electron: starts backend on a random port with a per-launch secret token
 ```
@@ -42,4 +42,4 @@ parameterized queries, SSRF blocking on site fetches, timeouts/size limits, secr
 | 13 | `chore/packaging` | Windows installer with bundled JRE |
 
 ## Prerequisites
-JDK 21, Node 20+, GitHub CLI (for PRs).
+JDK 25, Node 20+, GitHub CLI (for PRs).
