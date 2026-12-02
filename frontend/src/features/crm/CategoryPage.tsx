@@ -8,7 +8,7 @@ import { CategoryDialog } from './CategoryDialog'
 import { CompanyDrawer } from './CompanyDrawer'
 import { formatDate, formatPhone, initials, isOverdue, shortUrl } from './format'
 import { StatusSelect } from './StatusSelect'
-import { COLOR_STYLE, STATUSES, STATUS_DOT, STATUS_LABEL, potentialStyle, type ColorName, type Company, type Status } from './types'
+import { COLOR_STYLE, STATUSES, STATUS_DOT, STATUS_LABEL, avatarColor, potentialStyle, type Company, type Status } from './types'
 
 const SORTS = [
   { value: 'updatedAt', label: 'Mais recentes', desc: true },
@@ -167,7 +167,7 @@ export function CategoryPage() {
               </thead>
               <tbody className="divide-y divide-white/5">
                 {visible.map((c) => (
-                  <Row key={c.id} lead={c} color={category.color} onOpen={() => setOpen(String(c.id))}
+                  <Row key={c.id} lead={c} onOpen={() => setOpen(String(c.id))}
                     onStatus={(status) => move.mutate({ id: c.id, status })} />
                 ))}
                 {visible.length === 0 && (
@@ -205,12 +205,12 @@ const linkClass = 'block max-w-[14rem] truncate text-slate-600 transition hover:
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation()
 const dash = <span className="text-slate-300">—</span>
 
-function Row({ lead: c, color, onOpen, onStatus }: { lead: Company; color: ColorName; onOpen: () => void; onStatus: (s: Status) => void }) {
+function Row({ lead: c, onOpen, onStatus }: { lead: Company; onOpen: () => void; onStatus: (s: Status) => void }) {
   return (
     <tr className="group cursor-pointer transition hover:bg-slate-100" onClick={onOpen}>
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold ${COLOR_STYLE[color].soft}`}>
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold ${COLOR_STYLE[avatarColor(c.name)].soft}`}>
             {initials(c.name)}
           </span>
           <span className="max-w-[14rem] truncate font-medium text-slate-900">{c.name}</span>
