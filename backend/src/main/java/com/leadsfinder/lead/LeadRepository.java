@@ -18,6 +18,9 @@ public interface LeadRepository extends JpaRepository<Lead, Long>, JpaSpecificat
 
     long countByStatus(LeadStatus status);
 
+    /** Leads that can be drawn on a map. */
+    List<Lead> findByLatitudeIsNotNullAndLongitudeIsNotNull(Pageable pageable);
+
     long countByWebsiteIsNotNullAndSiteCheckedAtIsNull();
 
     /** Best opportunities among leads still being worked (not won/lost). */

@@ -8,6 +8,7 @@ import { Layout } from './components/Layout'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { LeadFormPage } from './features/leads/LeadFormPage'
 import { KanbanPage } from './features/leads/KanbanPage'
+import { MapPage } from './features/map/MapPage'
 import { LeadsPage } from './features/leads/LeadsPage'
 import { SearchPage } from './features/search/SearchPage'
 
@@ -23,6 +24,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/" element={<DashboardPage />} />
             <Route path="/leads" element={<LeadsPage />} />
             <Route path="/search" element={<SearchPage />} />
+            <Route path="/map" element={<MapPage />} />
             <Route path="/pipeline" element={<KanbanPage />} />
             <Route path="/leads/new" element={<LeadFormPage />} />
             <Route path="/leads/:id" element={<LeadFormPage />} />

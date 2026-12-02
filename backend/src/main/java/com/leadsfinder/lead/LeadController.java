@@ -43,6 +43,12 @@ public class LeadController {
         return PageResponse.of(service.search(q, status, minScore, page, size, sort, desc), LeadResponse::from);
     }
 
+    /** Every lead that has coordinates (capped at 2000) for the map screen. */
+    @GetMapping("/map")
+    public List<MapPoint> map() {
+        return service.mapPoints().stream().map(MapPoint::from).toList();
+    }
+
     @GetMapping("/{id}")
     public LeadResponse get(@PathVariable Long id) {
         return LeadResponse.from(service.get(id));
