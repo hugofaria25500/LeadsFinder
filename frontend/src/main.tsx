@@ -6,6 +6,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { captureTokenFromUrl } from './api/session'
 import { Layout } from './components/Layout'
+import { ROUTES } from './routes'
 import { CategoryPage } from './features/crm/CategoryPage'
 import { HomePage } from './features/crm/HomePage'
 import { DataPage } from './features/data/DataPage'
@@ -22,9 +23,9 @@ createRoot(document.getElementById('root')!).render(
       <HashRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/c/:id" element={<CategoryPage />} />
-            <Route path="/dados" element={<DataPage />} />
+            <Route path={ROUTES.home} element={<HomePage />} />
+            <Route path={ROUTES.categoryPattern} element={<CategoryPage />} />
+            <Route path={ROUTES.data} element={<DataPage />} />
           </Route>
         </Routes>
       </HashRouter>

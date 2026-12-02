@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon, type IconName } from '../../components/icons'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui'
+import { ROUTES } from '../../routes'
 import { getDashboard, listCategories } from './api'
 import { CategoryDialog } from './CategoryDialog'
 import { formatDate, isOverdue } from './format'
@@ -61,7 +62,7 @@ export function HomePage() {
               <h2 className="mb-3 text-sm font-semibold text-slate-900">Categorias</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 {categories.data?.map((c) => (
-                  <Link key={c.id} to={`/c/${c.id}`}>
+                  <Link key={c.id} to={ROUTES.category(c.id)}>
                     <Card className="group relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:ring-white/15">
                       {/* Coloured strip on top, in the category colour */}
                       <span className={`absolute inset-x-0 top-0 h-1 ${COLOR_STYLE[c.color].dot}`} />
@@ -82,7 +83,7 @@ export function HomePage() {
               <h2 className="mb-3 text-sm font-semibold text-slate-900">Para contactar</h2>
               <Card className="divide-y divide-white/5 overflow-hidden">
                 {d?.followUpsDue.map((item) => (
-                  <Link key={item.id} to={`/c/${item.categoryId}?lead=${item.id}`}
+                  <Link key={item.id} to={`${ROUTES.category(item.categoryId)}?lead=${item.id}`}
                     className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-slate-100">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-slate-900">{item.name}</p>
