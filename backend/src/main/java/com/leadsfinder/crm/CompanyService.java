@@ -101,6 +101,12 @@ public class CompanyService {
         notes.delete(note);
     }
 
+    /** Removes the whole history of a lead (your notes and the automatic status lines). The lead itself stays. */
+    public void clearNotes(Long companyId) {
+        get(companyId); // 404 if the lead does not exist
+        notes.deleteByCompanyId(companyId);
+    }
+
     // ---------- helpers ----------
 
     /**

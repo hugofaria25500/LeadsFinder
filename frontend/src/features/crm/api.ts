@@ -54,6 +54,7 @@ export const deleteCompany = (id: number) => apiFetch<void>(`/api/companies/${id
 export const listNotes = (id: number) => apiFetch<Note[]>(`/api/companies/${id}/notes`)
 export const addNote = (id: number, content: string) =>
   apiFetch<Note>(`/api/companies/${id}/notes`, { method: 'POST', body: JSON.stringify({ content }) })
+export const clearNotes = (id: number) => apiFetch<void>(`/api/companies/${id}/notes`, { method: 'DELETE' })
 export const deleteNote = (id: number, noteId: number) =>
   apiFetch<void>(`/api/companies/${id}/notes/${noteId}`, { method: 'DELETE' })
 

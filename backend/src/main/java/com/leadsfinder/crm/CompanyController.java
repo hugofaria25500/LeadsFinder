@@ -87,6 +87,12 @@ public class CompanyController {
         return NoteResponse.from(service.addNote(id, request.content()));
     }
 
+    @DeleteMapping("/{id}/notes")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void clearNotes(@PathVariable Long id) {
+        service.clearNotes(id);
+    }
+
     @DeleteMapping("/{id}/notes/{noteId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteNote(@PathVariable Long id, @PathVariable Long noteId) {
