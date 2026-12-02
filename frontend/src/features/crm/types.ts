@@ -1,13 +1,16 @@
 // Types mirroring the backend DTOs, plus the labels and colours the UI uses for them.
 
-export const STATUSES = ['NEW', 'CONTACTED', 'MEETING', 'PROPOSAL', 'WON', 'LOST'] as const
+// The sales process, in the order a lead normally moves through it.
+export const STATUSES = ['NEW', 'CONTACTED', 'NO_ANSWER', 'MEETING', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'] as const
 export type Status = (typeof STATUSES)[number]
 
 export const STATUS_LABEL: Record<Status, string> = {
   NEW: 'Novo',
   CONTACTED: 'Contactado',
-  MEETING: 'Reunião',
-  PROPOSAL: 'Proposta',
+  NO_ANSWER: 'Sem resposta',
+  MEETING: 'Reunião marcada',
+  PROPOSAL: 'Proposta enviada',
+  NEGOTIATION: 'Em negociação',
   WON: 'Ganho',
   LOST: 'Perdido',
 }
@@ -16,10 +19,32 @@ export const STATUS_LABEL: Record<Status, string> = {
 export const STATUS_STYLE: Record<Status, string> = {
   NEW: 'bg-slate-100 text-slate-700',
   CONTACTED: 'bg-blue-50 text-blue-700',
+  NO_ANSWER: 'bg-orange-50 text-orange-700',
   MEETING: 'bg-violet-50 text-violet-700',
   PROPOSAL: 'bg-amber-50 text-amber-700',
+  NEGOTIATION: 'bg-teal-50 text-teal-700',
   WON: 'bg-emerald-50 text-emerald-700',
   LOST: 'bg-rose-50 text-rose-700',
+}
+
+// Solid colour of each status (dots and the pipeline bar on the home page).
+export const STATUS_DOT: Record<Status, string> = {
+  NEW: 'bg-slate-400',
+  CONTACTED: 'bg-blue-400',
+  NO_ANSWER: 'bg-orange-400',
+  MEETING: 'bg-violet-400',
+  PROPOSAL: 'bg-amber-400',
+  NEGOTIATION: 'bg-teal-400',
+  WON: 'bg-emerald-400',
+  LOST: 'bg-rose-400',
+}
+
+/** Turns the automatic history line "Status: NEW → MEETING" into readable Portuguese. */
+export function describeNote(content: string): string {
+  const m = /^Status: (\w+) → (\w+)$/.exec(content)
+  if (!m) return content
+  const label = (s: string) => STATUS_LABEL[s as Status] ?? s
+  return `Estado: ${label(m[1])} → ${label(m[2])}`
 }
 
 export const COLOR_NAMES = ['indigo', 'blue', 'teal', 'emerald', 'amber', 'rose', 'violet', 'slate'] as const
@@ -52,8 +77,8 @@ export interface Company {
   phone: string | null
   email: string | null
   website: string | null
-  opportunity: string | null
-  value: number | null
+  notes: string | null
+  leadDate: string // yyyy-mm-dd
   status: Status
   nextFollowUp: string | null
   createdAt: string
@@ -86,8 +111,6 @@ export interface DueItem {
 export interface Dashboard {
   totalCompanies: number
   openCompanies: number
-  openValue: number
-  wonValue: number
   byStatus: Record<Status, number>
   followUpsDue: DueItem[]
 }

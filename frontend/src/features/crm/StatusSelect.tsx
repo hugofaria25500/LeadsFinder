@@ -1,6 +1,6 @@
 import { STATUSES, STATUS_LABEL, STATUS_STYLE, type Status } from './types'
 
-/** A dropdown that looks like a coloured badge, used to change a company's stage in one click. */
+/** A dropdown that looks like a coloured badge, used to change a lead's stage in one click. */
 export function StatusSelect({ value, onChange, disabled }: { value: Status; onChange: (s: Status) => void; disabled?: boolean }) {
   return (
     <select
@@ -9,7 +9,7 @@ export function StatusSelect({ value, onChange, disabled }: { value: Status; onC
       aria-label="Estado"
       onClick={(e) => e.stopPropagation()} // clicking it must not open the row's drawer
       onChange={(e) => onChange(e.target.value as Status)}
-      className={`cursor-pointer appearance-none rounded-full border-0 py-1 pl-3 pr-3 text-xs font-medium focus:outline-none
+      className={`cursor-pointer appearance-none rounded-full border-0 px-3 py-1 text-xs font-medium ring-1 ring-inset ring-white/5 transition hover:brightness-125 focus:outline-none
         focus-visible:ring-2 focus-visible:ring-indigo-500 ${STATUS_STYLE[value]}`}
     >
       {STATUSES.map((s) => (

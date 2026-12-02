@@ -1,19 +1,29 @@
 import { z } from 'zod'
 import { STATUSES } from './types'
 
-// Form validation. The server validates again (never trust the client); this gives instant feedback.
-export const companyFormSchema = z.object({
-  categoryId: z.coerce.number().int().positive(),
-  name: z.string().trim().min(1, 'Indica o nome da empresa').max(200),
-  contactName: z.string().max(100),
-  phone: z.string().max(40),
-  email: z.union([z.literal(''), z.email('Email inválido')]),
-  website: z.string().max(500),
-  opportunity: z.string().max(300),
-  value: z.string().regex(/^\d{0,9}$/, 'Usa só números inteiros'), // euros, as typed in the input
-  status: z.enum(STATUSES),
-  nextFollowUp: z.string(), // yyyy-mm-dd from the date input, or empty
-})
+/*
+ * Form validation. The server validates again (never trust the client); this gives instant feedback.
+ * REQUIRED: company name, category, lead date, and a phone OR an email (so the lead can be reached).
+ * Everything else is optional. The messages are shown to the user in a list under the form.
+ */
+export const companyFormSchema = z
+  .object({
+    categoryId: z.coerce.number('Escolhe uma categoria').int().positive('Escolhe uma categoria'),
+    name: z.string().trim().min(1, 'Indica o nome da empresa').max(200),
+    contactName: z.string().max(100),
+    phone: z.string().max(40),
+    email: z.union([z.literal(''), z.email('O email não é válido')]),
+    website: z.string().max(500),
+    notes: z.string().max(2000),
+    leadDate: z.string().min(1, 'Indica a data da lead'), // yyyy-mm-dd from the date input
+    status: z.enum(STATUSES),
+    nextFollowUp: z.string(), // yyyy-mm-dd from the date input, or empty
+  })
+  // At least one way to reach the lead.
+  .refine((v) => v.phone.trim() !== '' || v.email.trim() !== '', {
+    message: 'Indica um telefone ou um email',
+    path: ['phone'],
+  })
 
 export type CompanyFormValues = z.infer<typeof companyFormSchema>
 // What the form holds before validation (categoryId arrives as text from the <select>).
@@ -36,8 +46,8 @@ export function toRequestBody(v: CompanyFormValues) {
     phone: blankToNull(v.phone),
     email: blankToNull(v.email),
     website: normalizeWebsite(v.website),
-    opportunity: blankToNull(v.opportunity),
-    value: v.value === '' ? null : Number(v.value),
+    notes: blankToNull(v.notes),
+    leadDate: v.leadDate,
     status: v.status,
     nextFollowUp: blankToNull(v.nextFollowUp),
   }

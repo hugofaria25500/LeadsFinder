@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ExportController {
 
     private static final List<String> HEADER = Arrays.asList(
-            "Category", "Company", "Contact", "Phone", "Email", "Website", "Opportunity", "Value (EUR)",
+            "Category", "Company", "Contact", "Phone", "Email", "Website", "Notes", "Lead date",
             "Status", "Next follow-up", "Created");
 
     private final CompanyRepository companies;
@@ -41,7 +41,7 @@ public class ExportController {
         for (Company c : companies.findAll(Sort.by("categoryId", "name"))) {
             csv.append(CsvWriter.row(Arrays.asList(
                     names.get(c.getCategoryId()), c.getName(), c.getContactName(), c.getPhone(), c.getEmail(),
-                    c.getWebsite(), c.getOpportunity(), c.getValue(), c.getStatus(), c.getNextFollowUp(), c.getCreatedAt())));
+                    c.getWebsite(), c.getNotes(), c.getLeadDate(), c.getStatus(), c.getNextFollowUp(), c.getCreatedAt())));
         }
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("companies.csv").build().toString())

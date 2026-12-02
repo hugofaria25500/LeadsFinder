@@ -20,14 +20,20 @@ export interface CompanyQuery {
   q: string
   sort: string
   desc: boolean
+  from: string // lead date range, yyyy-mm-dd or ''
+  to: string
+  dueOnly: boolean // only leads whose next contact is today or overdue
 }
 
-/** Up to 100 companies of one category (more than enough for a personal CRM; search narrows it down). */
+/** Up to 100 leads of one category (more than enough for a personal CRM; the filters narrow it down). */
 export const listCompanies = (query: CompanyQuery) => {
   const params = new URLSearchParams({
     categoryId: String(query.categoryId), size: '100', sort: query.sort, desc: String(query.desc),
   })
   if (query.q) params.set('q', query.q)
+  if (query.from) params.set('from', query.from)
+  if (query.to) params.set('to', query.to)
+  if (query.dueOnly) params.set('dueOnly', 'true')
   return apiFetch<Page<Company>>(`/api/companies?${params}`)
 }
 

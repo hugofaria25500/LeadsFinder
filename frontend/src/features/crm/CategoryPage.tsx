@@ -1,45 +1,53 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useDeferredValue, useState } from 'react'
+import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Icon } from '../../components/icons'
 import { Button, Card, EmptyState, PageHeader, fieldClass } from '../../components/ui'
 import { changeStatus, deleteCategory, listCategories, listCompanies } from './api'
 import { CategoryDialog } from './CategoryDialog'
 import { CompanyDrawer } from './CompanyDrawer'
-import { formatDate, formatEuro, isOverdue } from './format'
+import { formatDate, initials, isOverdue, shortUrl } from './format'
 import { StatusSelect } from './StatusSelect'
-import { COLOR_STYLE, STATUSES, STATUS_LABEL, type Company, type Status } from './types'
+import { COLOR_STYLE, STATUSES, STATUS_DOT, STATUS_LABEL, type ColorName, type Company, type Status } from './types'
 
 const SORTS = [
   { value: 'updatedAt', label: 'Mais recentes', desc: true },
-  { value: 'name', label: 'Nome (A-Z)', desc: false },
-  { value: 'value', label: 'Maior valor', desc: true },
+  { value: 'leadDate', label: 'Data da lead (nova → antiga)', desc: true },
+  { value: 'leadDate', label: 'Data da lead (antiga → nova)', desc: false },
+  { value: 'name', label: 'Empresa (A-Z)', desc: false },
   { value: 'nextFollowUp', label: 'Próximo contacto', desc: false },
 ]
 
-/** One category: its companies in a table, filtered by stage, with a drawer to add/edit. */
+/** One category: its leads in a table, with filters, and a drawer to add/edit. */
 export function CategoryPage() {
   const categoryId = Number(useParams().id)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  // The open drawer lives in the URL (?empresa=12 or ?empresa=nova), so reload/back keep working.
+  // The open drawer lives in the URL (?lead=12 or ?lead=nova), so reload/back keep working.
   const [params, setParams] = useSearchParams()
-  const open = params.get('empresa')
+  const open = params.get('lead')
   const target = open === 'nova' ? 'new' : open && Number(open) ? Number(open) : null
-  const setOpen = (value: string | null) => setParams(value ? { empresa: value } : {}, { replace: true })
+  const setOpen = (value: string | null) => setParams(value ? { lead: value } : {}, { replace: true })
 
+  // Filters
   const [search, setSearch] = useState('')
   const q = useDeferredValue(search) // do not hit the server on every keystroke
   const [sortIndex, setSortIndex] = useState(0)
   const [stage, setStage] = useState<Status | 'ALL'>('ALL')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [dueOnly, setDueOnly] = useState(false)
   const [editing, setEditing] = useState(false)
+  const filtering = search !== '' || from !== '' || to !== '' || dueOnly || stage !== 'ALL'
+  const clearFilters = () => { setSearch(''); setFrom(''); setTo(''); setDueOnly(false); setStage('ALL') }
 
   const categories = useQuery({ queryKey: ['categories'], queryFn: listCategories })
   const category = categories.data?.find((c) => c.id === categoryId)
   const sort = SORTS[sortIndex]
   const companies = useQuery({
-    queryKey: ['companies', categoryId, q, sort.value, sort.desc],
-    queryFn: () => listCompanies({ categoryId, q, sort: sort.value, desc: sort.desc }),
+    queryKey: ['companies', categoryId, q, sort.value, sort.desc, from, to, dueOnly],
+    queryFn: () => listCompanies({ categoryId, q, sort: sort.value, desc: sort.desc, from, to, dueOnly }),
   })
 
   const refreshAll = () => {
@@ -59,6 +67,7 @@ export function CategoryPage() {
   }
   if (!category) return null
 
+  // The server applies search/date/due filters; the stage chips filter what it returned.
   const all = companies.data?.items ?? []
   const countOf = (s: Status) => all.filter((c) => c.status === s).length
   const visible = stage === 'ALL' ? all : all.filter((c) => c.status === stage)
@@ -68,69 +77,105 @@ export function CategoryPage() {
       <PageHeader
         title={
           <span className="flex items-center gap-3">
-            <span className={`h-3 w-3 rounded-full ${COLOR_STYLE[category.color].dot}`} />
+            <span className={`h-3.5 w-3.5 rounded-full ${COLOR_STYLE[category.color].dot}`} />
             {category.name}
           </span>
         }
-        subtitle={`${category.companyCount} ${category.companyCount === 1 ? "empresa" : "empresas"} · ${category.openCount} em aberto`}
+        subtitle={`${category.companyCount} ${category.companyCount === 1 ? 'lead' : 'leads'} · ${category.openCount} em aberto`}
         actions={
           <>
             <Button variant="ghost" onClick={() => setEditing(true)}>Editar</Button>
-            <Button variant="ghost" className="text-rose-600 hover:bg-rose-50"
-              onClick={() => window.confirm(`Apagar "${category.name}" e todas as suas empresas?`) && remove.mutate()}>
+            <Button variant="ghost" className="text-rose-500 hover:bg-rose-50"
+              onClick={() => window.confirm(`Apagar "${category.name}" e todas as suas leads?`) && remove.mutate()}>
               Apagar
             </Button>
-            <Button variant="primary" onClick={() => setOpen('nova')}>+ Adicionar empresa</Button>
+            <Button variant="primary" onClick={() => setOpen('nova')}><Icon name="plus" /> Nova lead</Button>
           </>
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <input className={`${fieldClass} max-w-xs`} placeholder="Pesquisar empresa, contacto..." value={search}
-          onChange={(e) => setSearch(e.target.value)} />
-        <select className={`${fieldClass} max-w-[11rem]`} value={sortIndex} onChange={(e) => setSortIndex(Number(e.target.value))}>
-          {SORTS.map((s, i) => <option key={s.value} value={i}>{s.label}</option>)}
-        </select>
-      </div>
+      {/* Filters: search, lead date range, "to contact" toggle, sorting */}
+      <Card className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-3 p-4">
+        <div className="relative min-w-[16rem] flex-1">
+          <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input className={`${fieldClass} pl-10`} placeholder="Pesquisar empresa, contacto, telefone, email..." value={search}
+            aria-label="Pesquisar" onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <label className="text-xs text-slate-500">
+          Data de
+          <input type="date" className={`${fieldClass} mt-1 w-40`} value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+        </label>
+        <label className="text-xs text-slate-500">
+          até
+          <input type="date" className={`${fieldClass} mt-1 w-40`} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+        </label>
+        <label className="text-xs text-slate-500">
+          Ordenar por
+          <select className={`${fieldClass} mt-1 w-56`} value={sortIndex} onChange={(e) => setSortIndex(Number(e.target.value))}>
+            {SORTS.map((s, i) => <option key={i} value={i}>{s.label}</option>)}
+          </select>
+        </label>
+        <button type="button" aria-pressed={dueOnly} onClick={() => setDueOnly(!dueOnly)}
+          className={`flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium ring-1 ring-inset transition ${
+            dueOnly ? 'bg-amber-50 text-amber-700 ring-amber-500/40' : 'bg-slate-50 text-slate-600 ring-slate-300 hover:ring-slate-400'}`}>
+          <Icon name="clock" /> Para contactar
+        </button>
+        {filtering && (
+          <button type="button" onClick={clearFilters} className="pb-2.5 text-sm text-slate-500 underline-offset-4 hover:text-slate-900 hover:underline">
+            Limpar filtros
+          </button>
+        )}
+      </Card>
 
-      {/* Stage filter chips with counts */}
+      {/* Stage chips with counts */}
       <div className="mb-4 flex flex-wrap gap-2">
-        <Chip active={stage === 'ALL'} onClick={() => setStage('ALL')}>Todas {all.length}</Chip>
+        <Chip active={stage === 'ALL'} onClick={() => setStage('ALL')}>Todas <Count>{all.length}</Count></Chip>
         {STATUSES.map((s) => (
-          <Chip key={s} active={stage === s} onClick={() => setStage(s)}>{STATUS_LABEL[s]} {countOf(s)}</Chip>
+          <Chip key={s} active={stage === s} onClick={() => setStage(s)}>
+            <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[s]}`} />
+            {STATUS_LABEL[s]} <Count>{countOf(s)}</Count>
+          </Chip>
         ))}
       </div>
 
-      {companies.isError && <p className="text-sm text-rose-600">Não foi possível carregar as empresas.</p>}
+      {companies.isError && <p className="text-sm text-rose-500">Não foi possível carregar as leads.</p>}
 
-      {companies.isSuccess && all.length === 0 && !q && (
-        <EmptyState title="Ainda sem empresas" text="Adiciona a primeira empresa desta categoria e acompanha a oportunidade."
-          action={<Button variant="primary" onClick={() => setOpen('nova')}>+ Adicionar empresa</Button>} />
+      {companies.isSuccess && all.length === 0 && !filtering && (
+        <EmptyState title="Ainda sem leads" text="Adiciona a primeira lead desta categoria e acompanha-a até ao fecho."
+          action={<Button variant="primary" onClick={() => setOpen('nova')}><Icon name="plus" /> Nova lead</Button>} />
       )}
 
-      {(all.length > 0 || q) && (
+      {(all.length > 0 || filtering) && (
         <Card className="overflow-hidden">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">Empresa</th>
-                <th className="px-4 py-3 font-medium">Oportunidade</th>
-                <th className="px-4 py-3 font-medium">Estado</th>
-                <th className="px-4 py-3 font-medium">Próximo contacto</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {visible.map((c) => <Row key={c.id} company={c} onOpen={() => setOpen(String(c.id))}
-                onStatus={(status) => move.mutate({ id: c.id, status })} />)}
-              {visible.length === 0 && (
-                <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-400">Nenhuma empresa corresponde ao filtro.</td></tr>
-              )}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[60rem] text-left text-sm">
+              <thead className="border-b border-white/5 bg-slate-50/60 text-[11px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="px-4 py-3.5 font-medium">Empresa</th>
+                  <th className="px-3 py-3.5 font-medium">Contacto</th>
+                  <th className="px-3 py-3.5 font-medium">Telefone</th>
+                  <th className="px-3 py-3.5 font-medium">Email</th>
+                  <th className="px-3 py-3.5 font-medium">Website</th>
+                  <th className="px-3 py-3.5 font-medium">Data</th>
+                  <th className="px-3 py-3.5 font-medium">Estado</th>
+                  <th className="px-3 py-3.5 font-medium">Próx. contacto</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {visible.map((c) => (
+                  <Row key={c.id} lead={c} color={category.color} onOpen={() => setOpen(String(c.id))}
+                    onStatus={(status) => move.mutate({ id: c.id, status })} />
+                ))}
+                {visible.length === 0 && (
+                  <tr><td colSpan={8} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </Card>
       )}
       {companies.data && companies.data.total > companies.data.items.length && (
-        <p className="mt-3 text-xs text-slate-400">A mostrar as primeiras {companies.data.items.length} de {companies.data.total}. Usa a pesquisa para afinar.</p>
+        <p className="mt-3 text-xs text-slate-400">A mostrar as primeiras {companies.data.items.length} de {companies.data.total}. Usa os filtros para afinar.</p>
       )}
 
       {target !== null && <CompanyDrawer target={target} categoryId={categoryId} onClose={() => setOpen(null)} />}
@@ -139,29 +184,51 @@ export function CategoryPage() {
   )
 }
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button onClick={onClick}
-      className={`rounded-full px-3 py-1 text-xs font-medium transition ${active ? 'bg-indigo-600 text-white' : 'bg-surface text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'}`}>
+      className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+        active ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-950/40' : 'bg-surface text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 hover:text-slate-900'}`}>
       {children}
     </button>
   )
 }
 
-function Row({ company: c, onOpen, onStatus }: { company: Company; onOpen: () => void; onStatus: (s: Status) => void }) {
+const Count = ({ children }: { children: ReactNode }) => <span className="opacity-60">{children}</span>
+
+/** Link that opens without also opening the row's drawer. */
+const linkClass = 'block max-w-[14rem] truncate text-slate-600 transition hover:text-indigo-700 hover:underline'
+const stop = (e: { stopPropagation: () => void }) => e.stopPropagation()
+const dash = <span className="text-slate-300">—</span>
+
+function Row({ lead: c, color, onOpen, onStatus }: { lead: Company; color: ColorName; onOpen: () => void; onStatus: (s: Status) => void }) {
   return (
-    <tr className="cursor-pointer hover:bg-slate-50" onClick={onOpen}>
+    <tr className="group cursor-pointer transition hover:bg-slate-100" onClick={onOpen}>
       <td className="px-4 py-3">
-        <p className="font-medium text-slate-900">{c.name}</p>
-        {c.contactName && <p className="text-xs text-slate-500">{c.contactName}</p>}
+        <div className="flex items-center gap-3">
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold ${COLOR_STYLE[color].soft}`}>
+            {initials(c.name)}
+          </span>
+          <span className="max-w-[14rem] truncate font-medium text-slate-900">{c.name}</span>
+        </div>
       </td>
-      <td className="px-4 py-3 text-slate-600">
-        {c.opportunity ?? <span className="text-slate-300">—</span>}
-        {c.value != null && <span className="ml-2 font-medium text-slate-900">{formatEuro(c.value)}</span>}
+      <td className="px-3 py-3 text-slate-600">{c.contactName ?? dash}</td>
+      <td className="px-3 py-3">
+        {c.phone ? <a href={`tel:${c.phone}`} onClick={stop} className={linkClass}>{c.phone}</a> : dash}
       </td>
-      <td className="px-4 py-3"><StatusSelect value={c.status} onChange={onStatus} /></td>
-      <td className={`px-4 py-3 ${isOverdue(c.nextFollowUp) ? 'font-medium text-rose-600' : 'text-slate-600'}`}>
-        {c.nextFollowUp ? formatDate(c.nextFollowUp) : <span className="text-slate-300">—</span>}
+      <td className="px-3 py-3">
+        {c.email ? <a href={`mailto:${c.email}`} onClick={stop} className={linkClass}>{c.email}</a> : dash}
+      </td>
+      <td className="px-3 py-3">
+        {/* Only http(s) addresses become links (the server enforces this too). */}
+        {c.website && /^https?:\/\//i.test(c.website)
+          ? <a href={c.website} target="_blank" rel="noopener noreferrer" onClick={stop} className={linkClass}>{shortUrl(c.website)}</a>
+          : dash}
+      </td>
+      <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatDate(c.leadDate)}</td>
+      <td className="px-3 py-3"><StatusSelect value={c.status} onChange={onStatus} /></td>
+      <td className={`whitespace-nowrap px-3 py-3 ${isOverdue(c.nextFollowUp) ? 'font-medium text-rose-500' : 'text-slate-600'}`}>
+        {c.nextFollowUp ? formatDate(c.nextFollowUp) : dash}
       </td>
     </tr>
   )

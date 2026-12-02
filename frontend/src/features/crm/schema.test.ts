@@ -2,30 +2,44 @@ import { describe, expect, it } from 'vitest'
 import { companyFormSchema, normalizeWebsite, toRequestBody } from './schema'
 
 const valid = {
-  categoryId: '1', name: 'Clinica Sol', contactName: '', phone: '', email: '', website: '',
-  opportunity: '', value: '', status: 'NEW', nextFollowUp: '',
+  categoryId: '1', name: 'Clinica Sol', contactName: '', phone: '912345678', email: '', website: '',
+  notes: '', leadDate: '2026-01-15', status: 'NEW', nextFollowUp: '',
+}
+
+/** The error messages the form would list for these values. */
+const messages = (input: object) => {
+  const r = companyFormSchema.safeParse(input)
+  return r.success ? [] : r.error.issues.map((i) => i.message)
 }
 
 describe('companyFormSchema', () => {
-  it('accepts a minimal company and converts the category id to a number', () => {
+  it('accepts a minimal lead and converts the category id to a number', () => {
     const r = companyFormSchema.safeParse(valid)
     expect(r.success).toBe(true)
     if (r.success) expect(r.data.categoryId).toBe(1)
   })
 
-  it('rejects an empty name, a bad email and a non-numeric value', () => {
-    expect(companyFormSchema.safeParse({ ...valid, name: '  ' }).success).toBe(false)
-    expect(companyFormSchema.safeParse({ ...valid, email: 'nope' }).success).toBe(false)
-    expect(companyFormSchema.safeParse({ ...valid, value: '12abc' }).success).toBe(false)
+  it('accepts an email instead of a phone', () => {
+    expect(companyFormSchema.safeParse({ ...valid, phone: '', email: 'a@b.pt' }).success).toBe(true)
+  })
+
+  it('says what is missing: name, phone/email and date', () => {
+    expect(messages({ ...valid, name: '  ' })).toContain('Indica o nome da empresa')
+    expect(messages({ ...valid, phone: ' ', email: '' })).toContain('Indica um telefone ou um email')
+    expect(messages({ ...valid, leadDate: '' })).toContain('Indica a data da lead')
+  })
+
+  it('rejects a bad email', () => {
+    expect(messages({ ...valid, email: 'nope' })).toContain('O email não é válido')
   })
 })
 
 describe('request conversion', () => {
-  it('sends blanks as null and the value as a number', () => {
-    const parsed = companyFormSchema.parse({ ...valid, city: 'x', value: '1500', phone: '  ' })
-    const body = toRequestBody(parsed)
-    expect(body.phone).toBeNull()
-    expect(body.value).toBe(1500)
+  it('sends blanks as null and keeps the date', () => {
+    const body = toRequestBody(companyFormSchema.parse({ ...valid, contactName: '  ', notes: ' Ligar de manhã ' }))
+    expect(body.contactName).toBeNull()
+    expect(body.notes).toBe('Ligar de manhã')
+    expect(body.leadDate).toBe('2026-01-15')
   })
 
   it('adds https:// to bare domains and never produces other schemes', () => {

@@ -7,7 +7,9 @@ import com.leadsfinder.crm.Dtos.NoteResponse;
 import com.leadsfinder.crm.Dtos.StatusRequest;
 import com.leadsfinder.web.PageResponse;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,11 +39,14 @@ public class CompanyController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) CompanyStatus status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "false") boolean dueOnly,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size,
             @RequestParam(defaultValue = "updatedAt") String sort,
             @RequestParam(defaultValue = "true") boolean desc) {
-        return PageResponse.of(service.search(categoryId, q, status, page, size, sort, desc), CompanyResponse::from);
+        return PageResponse.of(service.search(categoryId, q, status, from, to, dueOnly, page, size, sort, desc), CompanyResponse::from);
     }
 
     @GetMapping("/{id}")

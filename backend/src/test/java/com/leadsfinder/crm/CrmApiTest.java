@@ -53,7 +53,7 @@ class CrmApiTest {
     }
 
     private long newCompany(long categoryId, String extraJson) throws Exception {
-        String body = mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + categoryId + "," + extraJson + "}"))
+        String body = mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + categoryId + ",\"phone\":\"912345678\",\"leadDate\":\"2026-01-15\"," + extraJson + "}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return idOf(body);
     }
@@ -100,22 +100,24 @@ class CrmApiTest {
     @Test
     void companyCrudAndValidation() throws Exception {
         long cat = newCategory("Clinics");
-        long id = newCompany(cat, "\"name\":\"  Clinica Sol \",\"opportunity\":\"New website\",\"value\":1500,\"website\":\"https://sol.pt\"");
+        long id = newCompany(cat, "\"name\":\"  Clinica Sol \",\"notes\":\"New website\",\"website\":\"https://sol.pt\"");
 
         mvc.perform(authed(get("/api/companies/" + id)))
                 .andExpect(jsonPath("$.name").value("Clinica Sol")) // trimmed
                 .andExpect(jsonPath("$.status").value("NEW"))
-                .andExpect(jsonPath("$.value").value(1500));
+                .andExpect(jsonPath("$.notes").value("New website"))
+                .andExpect(jsonPath("$.leadDate").value("2026-01-15"));
 
-        mvc.perform(json(put("/api/companies/" + id), "{\"categoryId\":" + cat + ",\"name\":\"Clinica Lua\",\"value\":2000}"))
+        mvc.perform(json(put("/api/companies/" + id), "{\"categoryId\":" + cat + ",\"name\":\"Clinica Lua\",\"email\":\"a@b.pt\",\"leadDate\":\"2026-02-01\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Clinica Lua"));
 
-        // invalid input: empty name, javascript: website, negative value, unknown category
+        // invalid input: empty name, javascript: website, no phone/email, no date, unknown category
         mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"\"}")).andExpect(status().isBadRequest());
-        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"website\":\"javascript:alert(1)\"}"))
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"phone\":\"9\",\"leadDate\":\"2026-01-01\",\"website\":\"javascript:alert(1)\"}"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"value\":-5}")).andExpect(status().isBadRequest());
-        mvc.perform(json(post("/api/companies"), "{\"categoryId\":99999,\"name\":\"X\"}")).andExpect(status().isNotFound());
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"leadDate\":\"2026-01-01\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"phone\":\"9\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":99999,\"name\":\"X\",\"phone\":\"9\",\"leadDate\":\"2026-01-01\"}")).andExpect(status().isNotFound());
 
         mvc.perform(authed(delete("/api/companies/" + id))).andExpect(status().isNoContent());
         mvc.perform(authed(get("/api/companies/" + id))).andExpect(status().isNotFound());
@@ -134,6 +136,19 @@ class CrmApiTest {
         mvc.perform(authed(get("/api/companies?status=WON"))).andExpect(jsonPath("$.items[0].name").value("Beta"));
         mvc.perform(authed(get("/api/companies?q=%25"))).andExpect(jsonPath("$.total").value(0)); // "%" is not a wildcard
         mvc.perform(authed(get("/api/companies?sort=password"))).andExpect(status().isOk());      // unknown sort falls back
+    }
+
+    @Test
+    void listFiltersByLeadDateRangeAndDueOnly() throws Exception {
+        long cat = newCategory("D");
+        newCompany(cat, "\"name\":\"Old\",\"leadDate\":\"2026-01-01\",\"nextFollowUp\":\"2020-01-01\"");
+        newCompany(cat, "\"name\":\"New\",\"leadDate\":\"2026-03-01\"");
+        newCompany(cat, "\"name\":\"Done\",\"leadDate\":\"2026-03-02\",\"status\":\"LOST\",\"nextFollowUp\":\"2020-01-01\"");
+
+        mvc.perform(authed(get("/api/companies?from=2026-02-01"))).andExpect(jsonPath("$.total").value(2));
+        mvc.perform(authed(get("/api/companies?to=2026-02-01"))).andExpect(jsonPath("$.total").value(1));
+        mvc.perform(authed(get("/api/companies?dueOnly=true"))).andExpect(jsonPath("$.total").value(1)); // lost is excluded
+        mvc.perform(authed(get("/api/companies?q=912345"))).andExpect(jsonPath("$.total").value(3));        // phone is searchable
     }
 
     @Test
@@ -180,17 +195,15 @@ class CrmApiTest {
     }
 
     @Test
-    void dashboardSumsValuesAndListsOverdueFollowUps() throws Exception {
+    void dashboardCountsAndListsOverdueFollowUps() throws Exception {
         long cat = newCategory("Clinics");
-        newCompany(cat, "\"name\":\"Open\",\"value\":1000,\"nextFollowUp\":\"2020-01-01\"");
-        newCompany(cat, "\"name\":\"Won\",\"value\":3000,\"status\":\"WON\",\"nextFollowUp\":\"2020-01-01\"");
-        newCompany(cat, "\"name\":\"Future\",\"value\":500,\"nextFollowUp\":\"2999-01-01\"");
+        newCompany(cat, "\"name\":\"Open\",\"nextFollowUp\":\"2020-01-01\"");
+        newCompany(cat, "\"name\":\"Won\",\"status\":\"WON\",\"nextFollowUp\":\"2020-01-01\"");
+        newCompany(cat, "\"name\":\"Future\",\"nextFollowUp\":\"2999-01-01\"");
 
         mvc.perform(authed(get("/api/dashboard")))
                 .andExpect(jsonPath("$.totalCompanies").value(3))
                 .andExpect(jsonPath("$.openCompanies").value(2))
-                .andExpect(jsonPath("$.openValue").value(1500))
-                .andExpect(jsonPath("$.wonValue").value(3000))
                 .andExpect(jsonPath("$.byStatus.WON").value(1))
                 .andExpect(jsonPath("$.followUpsDue.length()").value(1))      // won and future are excluded
                 .andExpect(jsonPath("$.followUpsDue[0].name").value("Open"))

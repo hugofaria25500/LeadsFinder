@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalDate;
 
-/** A company you may sell to. The company itself is the opportunity you track. */
+/** A lead: a company you may sell to. The company itself is the opportunity you track. */
 @Entity
 @Table(name = "companies")
 public class Company {
@@ -33,8 +33,11 @@ public class Company {
     private String phone;
     private String email;
     private String website;
-    private String opportunity;   // what you want to sell
-    private Integer value;        // expected deal value in euros
+    @Column(length = 2000)
+    private String notes;         // free-form notes about the lead
+
+    @Column(name = "lead_date", nullable = false)
+    private LocalDate leadDate;   // the day the lead was added (editable)
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -74,10 +77,10 @@ public class Company {
     public void setEmail(String email) { this.email = email; }
     public String getWebsite() { return website; }
     public void setWebsite(String website) { this.website = website; }
-    public String getOpportunity() { return opportunity; }
-    public void setOpportunity(String opportunity) { this.opportunity = opportunity; }
-    public Integer getValue() { return value; }
-    public void setValue(Integer value) { this.value = value; }
+    public String getNotes() { return notes; }
+    public void setNotes(String notes) { this.notes = notes; }
+    public LocalDate getLeadDate() { return leadDate; }
+    public void setLeadDate(LocalDate leadDate) { this.leadDate = leadDate; }
     public CompanyStatus getStatus() { return status; }
     public void setStatus(CompanyStatus status) { this.status = status; }
     public LocalDate getNextFollowUp() { return nextFollowUp; }
