@@ -77,6 +77,7 @@ export interface Company {
   phone: string | null
   email: string | null
   website: string | null
+  location: string | null
   notes: string | null
   leadDate: string // yyyy-mm-dd
   status: Status
