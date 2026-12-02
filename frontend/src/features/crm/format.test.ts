@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatDate, formatPhone, initials, isOverdue, shortUrl, todayIso } from './format'
-import { describeNote } from './types'
+import { avatarColor, describeNote } from './types'
 
 describe('format helpers', () => {
   it('formats date-only strings without timezone shifts', () => {
@@ -28,6 +28,12 @@ describe('lead display helpers', () => {
     expect(formatPhone('+351214046565')).toBe('+351 214 046 565')
     expect(formatPhone('')).toBe('')
     expect(formatPhone('912345678 ext. 2')).toBe('912345678 ext. 2') // letters: left as typed
+  })
+
+  it('gives each company a stable avatar colour, varying between names', () => {
+    expect(avatarColor('Clínica Sol')).toBe(avatarColor('Clínica Sol'))
+    const colours = new Set(['Sol', 'Lua', 'Dental Care', 'Oral Porto', 'Vita', 'Sorriso', 'Parque', 'Mar'].map(avatarColor))
+    expect(colours.size).toBeGreaterThan(2)
   })
 
   it('builds avatar initials', () => {

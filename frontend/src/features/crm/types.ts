@@ -67,6 +67,15 @@ export const COLOR_STYLE: Record<ColorName, { dot: string; soft: string }> = {
   slate: { dot: 'bg-slate-500', soft: 'bg-slate-100 text-slate-700' },
 }
 
+const AVATAR_COLORS: ColorName[] = ['indigo', 'blue', 'teal', 'emerald', 'amber', 'rose', 'violet']
+
+/** A stable colour for a company's avatar: the same name always gets the same colour, different names vary. */
+export function avatarColor(name: string): ColorName {
+  let hash = 0
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length]
+}
+
 export interface Category {
   id: number
   name: string
