@@ -139,6 +139,7 @@ export function CategoryPage() {
       </div>
 
       {companies.isError && <p className="text-sm text-rose-500">Não foi possível carregar as leads.</p>}
+      {move.isError && <p role="alert" className="mb-3 text-sm text-rose-500">Não foi possível alterar o estado. Reinicia a app e tenta outra vez.</p>}
 
       {companies.isSuccess && all.length === 0 && !filtering && (
         <EmptyState title="Ainda sem leads" text="Adiciona a primeira lead desta categoria e acompanha-a até ao fecho."
