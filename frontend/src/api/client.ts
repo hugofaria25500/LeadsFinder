@@ -1,4 +1,5 @@
 // The ONE place that talks to the backend. Every feature calls apiFetch() instead of fetch().
+import { getStoredToken } from './session'
 
 /** Connection info. In Electron it is injected by the preload script; in browser dev it comes from .env. */
 export interface ApiConfig {
@@ -13,12 +14,20 @@ declare global {
   }
 }
 
+/** True when the UI is served by the backend itself (installed "browser mode"), not by Electron or Vite. */
+export const isBrowserMode = () => !window.leadsApi && !import.meta.env.DEV
+
 export function getApiConfig(): ApiConfig {
-  if (window.leadsApi) return window.leadsApi
-  return {
-    baseUrl: import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8765',
-    token: import.meta.env.VITE_API_TOKEN ?? '',
+  if (window.leadsApi) return window.leadsApi // Electron
+  if (import.meta.env.DEV) {
+    // Vite dev server: connection info comes from .env.local
+    return {
+      baseUrl: import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8765',
+      token: import.meta.env.VITE_API_TOKEN ?? '',
+    }
   }
+  // Browser mode: the backend serves this page, so the API is on the same address.
+  return { baseUrl: window.location.origin, token: getStoredToken() }
 }
 
 /** Error thrown for any non-2xx response, carrying the HTTP status. */

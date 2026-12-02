@@ -33,3 +33,6 @@ leads:
   api-token: ${LEADS_API_TOKEN:}
   # Origins allowed to call the API from a browser context (Vite dev server).
   allowed-origins: ${LEADS_ALLOWED_ORIGINS:http://localhost:5173}
+  # Browser mode (no Electron): folder with the built UI to serve, and whether to open the browser at startup.
+  static-dir: ${LEADS_STATIC_DIR:}
+  open-browser: ${LEADS_OPEN_BROWSER:false}

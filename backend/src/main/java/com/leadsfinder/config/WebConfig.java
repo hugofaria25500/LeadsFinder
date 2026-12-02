@@ -1,5 +1,6 @@
 package com.leadsfinder.config;
 
+import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.Base64;
 import org.slf4j.Logger;
@@ -10,6 +11,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /** Registers the token filter and the CORS rules. */
@@ -37,6 +40,35 @@ public class WebConfig implements WebMvcConfigurer {
         String generated = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         log.warn("LEADS_API_TOKEN not set. Generated a temporary token for this run: {}", generated);
         return generated;
+    }
+
+    @Bean
+    public ApiToken apiTokenValue() {
+        return new ApiToken(token);
+    }
+
+    /** Host check for every request (see HostFilter). */
+    @Bean
+    public FilterRegistrationBean<HostFilter> hostFilter() {
+        var registration = new FilterRegistrationBean<>(new HostFilter());
+        registration.addUrlPatterns("/*");
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+        return registration;
+    }
+
+    /** Browser mode: serve the built React UI from a folder, so no Electron is needed. */
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        if (props.staticDir() == null || props.staticDir().isBlank()) return;
+        String location = Path.of(props.staticDir()).toAbsolutePath().toUri().toString(); // file:///.../ (ends with /)
+        registry.addResourceHandler("/**").addResourceLocations(location);
+    }
+
+    @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        if (props.staticDir() != null && !props.staticDir().isBlank()) {
+            registry.addViewController("/").setViewName("forward:/index.html");
+        }
     }
 
     /** The token filter protects every /api/* route. */

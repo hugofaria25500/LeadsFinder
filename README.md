@@ -51,3 +51,13 @@ In the per-user app data folder (Windows: `%APPDATA%\leadsfinder-desktop\leadsfi
 to export a CSV, download a backup or restore one (restores apply the next time the app starts).
 
 More: `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CLAUDE-SETUP.md`.
+
+## Browser mode (no Electron, no installer)
+Windows Smart App Control blocks unsigned `.exe` files such as Electron. Browser mode avoids them: the backend runs on the
+bundled (signed) Java, serves the UI itself and opens your default browser.
+```bash
+cd desktop && npm install && npm run portable
+```
+This creates `desktop/release/LeadsFinder/` (and `LeadsFinder-portable.zip`). Copy the folder anywhere and double-click
+`LeadsFinder.bat`. Use **Quit LeadsFinder** in the app to stop it. Data and log: `%APPDATA%\LeadsFinder\`.
+Starting it again while it runs just re-opens the browser on the running instance.
