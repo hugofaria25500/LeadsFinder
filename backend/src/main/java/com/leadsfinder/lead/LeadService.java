@@ -17,13 +17,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class LeadService {
 
     // Only these columns may be used for sorting, so clients cannot sort by arbitrary fields.
-    private static final Set<String> SORTABLE = Set.of("name", "city", "status", "createdAt", "updatedAt");
+    private static final Set<String> SORTABLE = Set.of("name", "city", "status", "nextFollowUp", "createdAt", "updatedAt");
     private static final int MAX_PAGE_SIZE = 100;
 
     private final LeadRepository repository;
+    private final LeadNoteRepository notes;
+    private final StatusChangeRepository history;
 
-    public LeadService(LeadRepository repository) {
+    public LeadService(LeadRepository repository, LeadNoteRepository notes, StatusChangeRepository history) {
         this.repository = repository;
+        this.notes = notes;
+        this.history = history;
     }
 
     @Transactional(readOnly = true)
@@ -43,17 +47,64 @@ public class LeadService {
     public Lead create(LeadRequest request) {
         Lead lead = new Lead();
         apply(lead, request);
-        return repository.save(lead);
+        Lead saved = repository.save(lead);
+        history.save(new StatusChange(saved.getId(), null, saved.getStatus())); // first history row
+        return saved;
     }
 
     public Lead update(Long id, LeadRequest request) {
         Lead lead = get(id);
+        LeadStatus before = lead.getStatus();
         apply(lead, request);
+        recordIfChanged(lead, before);
         return lead; // changes are saved automatically at the end of the transaction
     }
 
+    /** Moves a lead to another pipeline stage (kanban drag-and-drop). */
+    public Lead changeStatus(Long id, LeadStatus status) {
+        Lead lead = get(id);
+        LeadStatus before = lead.getStatus();
+        lead.setStatus(status);
+        recordIfChanged(lead, before);
+        return lead;
+    }
+
     public void delete(Long id) {
-        repository.delete(get(id)); // get() gives a 404 if it does not exist
+        Lead lead = get(id); // 404 if it does not exist
+        // Remove the lead's notes and history first (SQLite foreign keys are not enforced by default).
+        notes.deleteByLeadId(id);
+        history.deleteByLeadId(id);
+        repository.delete(lead);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LeadNote> notesOf(Long leadId) {
+        get(leadId);
+        return notes.findByLeadIdOrderByCreatedAtDesc(leadId);
+    }
+
+    public LeadNote addNote(Long leadId, String content) {
+        get(leadId);
+        return notes.save(new LeadNote(leadId, content.trim()));
+    }
+
+    public void deleteNote(Long leadId, Long noteId) {
+        LeadNote note = notes.findById(noteId).filter(n -> n.getLeadId().equals(leadId))
+                .orElseThrow(() -> new NotFoundException("Note " + noteId + " not found"));
+        notes.delete(note);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StatusChange> historyOf(Long leadId) {
+        get(leadId);
+        return history.findByLeadIdOrderByChangedAtDesc(leadId);
+    }
+
+    /** Writes a history row only when the stage really changed. */
+    private void recordIfChanged(Lead lead, LeadStatus before) {
+        if (before != lead.getStatus()) {
+            history.save(new StatusChange(lead.getId(), before, lead.getStatus()));
+        }
     }
 
     /** Builds the optional filters: free text over name/city/category, and exact status. */
@@ -87,6 +138,7 @@ public class LeadService {
         lead.setWebsite(blankToNull(r.website()));
         lead.setLatitude(r.latitude());
         lead.setLongitude(r.longitude());
+        lead.setNextFollowUp(r.nextFollowUp()); // null clears the follow-up
         if (r.websiteStatus() != null) lead.setWebsiteStatus(r.websiteStatus());
         if (r.status() != null) lead.setStatus(r.status());
         // A website URL implies the lead has a site, unless the caller said otherwise.

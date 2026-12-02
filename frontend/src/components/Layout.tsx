@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 const links = [
   { to: '/', label: 'Dashboard' },
   { to: '/leads', label: 'Leads' },
+  { to: '/pipeline', label: 'Pipeline' },
 ]
 
 /** App shell: fixed sidebar on the left, the current page (<Outlet />) on the right. */

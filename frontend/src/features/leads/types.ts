@@ -19,6 +19,7 @@ export interface Lead {
   longitude: number | null
   source: 'MANUAL' | 'OSM' | 'GOOGLE'
   status: LeadStatus
+  nextFollowUp: string | null
   createdAt: string
   updatedAt: string
 }
@@ -44,4 +45,16 @@ export const WEBSITE_LABEL: Record<WebsiteStatus, string> = {
   UNKNOWN: 'Not checked',
   NOT_FOUND: 'No site found',
   HAS_SITE: 'Has site',
+}
+
+export interface Note {
+  id: number
+  content: string
+  createdAt: string
+}
+
+export interface StatusChange {
+  from: LeadStatus | null
+  to: LeadStatus
+  changedAt: string
 }

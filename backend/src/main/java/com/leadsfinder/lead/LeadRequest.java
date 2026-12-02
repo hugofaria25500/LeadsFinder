@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 
 /**
  * What the UI sends to create or update a lead.
@@ -23,5 +24,6 @@ public record LeadRequest(
         WebsiteStatus websiteStatus,
         @DecimalMin("-90") @DecimalMax("90") Double latitude,
         @DecimalMin("-180") @DecimalMax("180") Double longitude,
-        LeadStatus status) {
+        LeadStatus status,
+        LocalDate nextFollowUp) {
 }

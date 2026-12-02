@@ -11,6 +11,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
 
 /** Database row for one lead. Never sent to the UI directly: see LeadResponse. */
 @Entity
@@ -47,6 +48,9 @@ public class Lead {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private LeadStatus status = LeadStatus.NEW;
+
+    @Column(name = "next_follow_up")
+    private LocalDate nextFollowUp;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -94,6 +98,8 @@ public class Lead {
     public void setExternalId(String externalId) { this.externalId = externalId; }
     public LeadStatus getStatus() { return status; }
     public void setStatus(LeadStatus status) { this.status = status; }
+    public LocalDate getNextFollowUp() { return nextFollowUp; }
+    public void setNextFollowUp(LocalDate nextFollowUp) { this.nextFollowUp = nextFollowUp; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

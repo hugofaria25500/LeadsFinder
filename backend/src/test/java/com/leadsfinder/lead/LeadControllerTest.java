@@ -2,6 +2,7 @@ package com.leadsfinder.lead;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -92,6 +93,41 @@ class LeadControllerTest {
     void unknownSortFieldFallsBackToDefault() throws Exception {
         createLead("{\"name\":\"A\"}");
         mvc.perform(authed(get("/api/leads?sort=password"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void statusChangesAreRecordedInHistory() throws Exception {
+        long id = createLead("{\"name\":\"A\"}");
+
+        mvc.perform(withJson(patch("/api/leads/" + id + "/status"), "{\"status\":\"MEETING\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("MEETING"));
+        // same status again must NOT add a history row
+        mvc.perform(withJson(patch("/api/leads/" + id + "/status"), "{\"status\":\"MEETING\"}"));
+
+        // newest first: NEW -> MEETING, then the initial NEW
+        mvc.perform(authed(get("/api/leads/" + id + "/history")))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].to").value("MEETING"))
+                .andExpect(jsonPath("$[1].from").doesNotExist());
+    }
+
+    @Test
+    void notesCanBeAddedListedAndDeleted() throws Exception {
+        long id = createLead("{\"name\":\"A\",\"nextFollowUp\":\"2026-12-20\"}");
+        mvc.perform(authed(get("/api/leads/" + id))).andExpect(jsonPath("$.nextFollowUp").value("2026-12-20"));
+
+        mvc.perform(withJson(post("/api/leads/" + id + "/notes"), "{\"content\":\"Called, call back Monday\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(withJson(post("/api/leads/" + id + "/notes"), "{\"content\":\"  \"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(authed(get("/api/leads/" + id + "/notes")))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].content").value("Called, call back Monday"));
+
+        // deleting the lead removes its notes too (no orphan rows)
+        mvc.perform(authed(delete("/api/leads/" + id))).andExpect(status().isNoContent());
+        mvc.perform(authed(get("/api/leads/" + id + "/notes"))).andExpect(status().isNotFound());
     }
 
     @Test

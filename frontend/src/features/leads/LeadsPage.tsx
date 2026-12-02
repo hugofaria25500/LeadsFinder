@@ -58,6 +58,7 @@ export function LeadsPage() {
                 <th className="cursor-pointer p-3" onClick={() => sortBy('city')}>City</th>
                 <th className="p-3">Website</th>
                 <th className="cursor-pointer p-3" onClick={() => sortBy('status')}>Status</th>
+                <th className="cursor-pointer p-3" onClick={() => sortBy('nextFollowUp')}>Follow-up</th>
               </tr>
             </thead>
             <tbody>
@@ -69,10 +70,11 @@ export function LeadsPage() {
                   <td className="p-3">{lead.city ?? '-'}</td>
                   <td className="p-3">{WEBSITE_LABEL[lead.websiteStatus]}</td>
                   <td className="p-3">{STATUS_LABEL[lead.status]}</td>
+                  <td className="p-3">{lead.nextFollowUp ?? '-'}</td>
                 </tr>
               ))}
               {data.items.length === 0 && (
-                <tr><td colSpan={4} className="p-6 text-center text-slate-500">No leads yet.</td></tr>
+                <tr><td colSpan={5} className="p-6 text-center text-slate-500">No leads yet.</td></tr>
               )}
             </tbody>
           </table>
