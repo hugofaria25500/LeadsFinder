@@ -10,3 +10,6 @@ description: Security checklist for LeadsFinder changes. Use before opening any 
 - Frontend: no `dangerouslySetInnerHTML`, no eval; external links open in the OS browser with `rel=noopener`.
 - Errors do not leak stack traces; logs contain no personal data beyond what is needed.
 - Dependencies: no unnecessary packages; prefer well-maintained ones.
+- CSV export: cells that start with `= + - @` are neutralised (`CsvWriter`); keep it that way when adding columns.
+- Backup restore: signature + `integrity_check` + schema-version check before replacing the database; never relax it.
+- Links built from user data: only `http(s)` for websites, `tel:` / `mailto:` for phone and email; never `javascript:`.
