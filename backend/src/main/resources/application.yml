@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: leadsfinder
+  datasource:
+    # SQLite lives in a single local file; the path can be overridden by the Electron shell.
+    url: jdbc:sqlite:${LEADS_DB_PATH:./data/leadsfinder.db}
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      # SQLite allows one writer at a time, so a single connection avoids "database is locked".
+      maximum-pool-size: 1
+  jpa:
+    open-in-view: false            # no lazy loading in controllers; keeps data access in services
+    hibernate:
+      ddl-auto: none               # schema is managed ONLY by Flyway migrations
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+  flyway:
+    enabled: true
+
+server:
+  address: 127.0.0.1               # SECURITY: only reachable from this machine
+  port: ${LEADS_PORT:8765}
+  error:
+    include-stacktrace: never      # never leak stack traces to clients
+    include-message: never
+
+leads:
+  # Secret shared with the Electron shell. If empty, a random one is generated and logged (dev only).
+  api-token: ${LEADS_API_TOKEN:}
+  # Origins allowed to call the API from a browser context (Vite dev server).
+  allowed-origins: ${LEADS_ALLOWED_ORIGINS:http://localhost:5173}
