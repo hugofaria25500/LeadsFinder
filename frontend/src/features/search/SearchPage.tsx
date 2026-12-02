@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FormField, inputClass } from '../../components/FormField'
+import { getSettings } from '../settings/SettingsPage'
 import { geocode, listNiches, runSearch, type Place } from './api'
 
 // Remember the last chosen place so the user does not retype it every time.
@@ -18,6 +19,7 @@ const loadPlace = (): Place | null => {
 export function SearchPage() {
   const queryClient = useQueryClient()
   const [niche, setNiche] = useState('CLINIC')
+  const [provider, setProvider] = useState('osm')
   const [radiusKm, setRadiusKm] = useState(5)
   const [place, setPlace] = useState<Place | null>(loadPlace)
   const [placeText, setPlaceText] = useState('')
@@ -25,6 +27,7 @@ export function SearchPage() {
   const [locationError, setLocationError] = useState('')
 
   const niches = useQuery({ queryKey: ['niches'], queryFn: listNiches })
+  const settings = useQuery({ queryKey: ['settings'], queryFn: getSettings }) // is a Google key saved?
 
   const choosePlace = (p: Place) => {
     setPlace(p)
@@ -50,7 +53,7 @@ export function SearchPage() {
   }
 
   const search = useMutation({
-    mutationFn: () => runSearch({ niche, latitude: place!.latitude, longitude: place!.longitude, radiusKm }),
+    mutationFn: () => runSearch({ niche, latitude: place!.latitude, longitude: place!.longitude, radiusKm, provider }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['leads'] }), // new leads must show up in the lists
   })
 
@@ -61,6 +64,15 @@ export function SearchPage() {
       <FormField label="Business type">
         <select className={inputClass} value={niche} onChange={(e) => setNiche(e.target.value)}>
           {niches.data?.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
+        </select>
+      </FormField>
+
+      <FormField label="Data source">
+        <select className={inputClass} value={provider} onChange={(e) => setProvider(e.target.value)}>
+          <option value="osm">OpenStreetMap (free)</option>
+          <option value="google" disabled={!settings.data?.googleConfigured}>
+            Google Places{settings.data?.googleConfigured ? ' (uses your quota)' : ' (add a key in Settings)'}
+          </option>
         </select>
       </FormField>
 

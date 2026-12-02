@@ -19,6 +19,7 @@ export interface SearchParams {
   latitude: number
   longitude: number
   radiusKm: number
+  provider: string // 'osm' or 'google'
 }
 
 export const listNiches = () => apiFetch<NicheInfo[]>('/api/search/niches')
