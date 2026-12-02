@@ -4,6 +4,7 @@ export const LEAD_STATUSES = ['NEW', 'CONTACTED', 'MEETING', 'PROPOSAL', 'WON', 
 export type LeadStatus = (typeof LEAD_STATUSES)[number]
 
 export type WebsiteStatus = 'UNKNOWN' | 'NOT_FOUND' | 'HAS_SITE'
+export type SiteQuality = 'UNREACHABLE' | 'POOR' | 'FAIR' | 'GOOD'
 
 export interface Lead {
   id: number
@@ -20,6 +21,10 @@ export interface Lead {
   source: 'MANUAL' | 'OSM' | 'GOOGLE'
   status: LeadStatus
   nextFollowUp: string | null
+  siteScore: number | null
+  siteQuality: SiteQuality | null
+  siteReasons: string[]
+  siteCheckedAt: string | null
   createdAt: string
   updatedAt: string
 }
@@ -57,4 +62,11 @@ export interface StatusChange {
   from: LeadStatus | null
   to: LeadStatus
   changedAt: string
+}
+
+export const QUALITY_LABEL: Record<SiteQuality, string> = {
+  UNREACHABLE: 'Unreachable',
+  POOR: 'Outdated',
+  FAIR: 'Fair',
+  GOOD: 'Good',
 }

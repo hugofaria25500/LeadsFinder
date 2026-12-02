@@ -1,14 +1,21 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { inputClass } from '../../components/FormField'
-import { listLeads, type LeadQuery } from './api'
-import { LEAD_STATUSES, STATUS_LABEL, WEBSITE_LABEL, type LeadStatus } from './types'
+import { analyzePending, listLeads, type LeadQuery } from './api'
+import { SiteBadge } from './QualityBadge'
+import { LEAD_STATUSES, STATUS_LABEL, type LeadStatus } from './types'
 
 /** Table of leads with search, status filter, sortable headers and pagination. */
 export function LeadsPage() {
   // All filter state lives in one object; changing it re-runs the query below automatically.
   const [query, setQuery] = useState<LeadQuery>({ q: '', status: '', page: 0, sort: 'createdAt', desc: true })
+  const queryClient = useQueryClient()
+  // Checks the websites of leads that were never analyzed (up to 20 at a time).
+  const analyzeAll = useMutation({
+    mutationFn: analyzePending,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['leads'] }),
+  })
   const { data, isPending, isError } = useQuery({ queryKey: ['leads', query], queryFn: () => listLeads(query) })
 
   // Any filter change goes back to the first page.
@@ -22,9 +29,13 @@ export function LeadsPage() {
     <section>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-semibold">Leads</h2>
+        <div className="flex gap-2">
+        <button className="rounded border px-4 py-2 text-sm disabled:opacity-50" disabled={analyzeAll.isPending}
+          onClick={() => analyzeAll.mutate()}>{analyzeAll.isPending ? 'Analyzing sites...' : 'Analyze pending sites'}</button>
         <Link to="/leads/new" className="rounded bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700">
           New lead
         </Link>
+        </div>
       </div>
 
       <div className="mb-4 flex gap-3">
@@ -68,7 +79,7 @@ export function LeadsPage() {
                     <Link to={`/leads/${lead.id}`} className="hover:underline">{lead.name}</Link>
                   </td>
                   <td className="p-3">{lead.city ?? '-'}</td>
-                  <td className="p-3">{WEBSITE_LABEL[lead.websiteStatus]}</td>
+                  <td className="p-3"><SiteBadge lead={lead} /></td>
                   <td className="p-3">{STATUS_LABEL[lead.status]}</td>
                   <td className="p-3">{lead.nextFollowUp ?? '-'}</td>
                 </tr>

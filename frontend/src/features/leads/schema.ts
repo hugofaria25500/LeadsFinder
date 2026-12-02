@@ -12,6 +12,7 @@ export const leadFormSchema = z.object({
   // Empty is fine; otherwise it must be an http(s) address.
   website: z.string().max(500).refine((v) => v === '' || /^https?:\/\/.+/.test(v), 'Must start with http:// or https://'),
   status: z.enum(LEAD_STATUSES),
+  websiteStatus: z.enum(['UNKNOWN', 'NOT_FOUND', 'HAS_SITE']),
   nextFollowUp: z.string(), // yyyy-mm-dd from the date input, or empty
 })
 
@@ -29,6 +30,14 @@ export function toRequestBody(values: LeadFormValues) {
     email: blankToNull(values.email),
     website: blankToNull(values.website),
     status: values.status,
+    websiteStatus: effectiveWebsiteStatus(values),
     nextFollowUp: blankToNull(values.nextFollowUp),
   }
+}
+
+/** Keeps the website fields consistent: a URL means "has site"; no URL cannot be "has site". */
+function effectiveWebsiteStatus(values: LeadFormValues) {
+  const hasUrl = values.website.trim() !== ''
+  if (hasUrl) return 'HAS_SITE' as const
+  return values.websiteStatus === 'HAS_SITE' ? ('UNKNOWN' as const) : values.websiteStatus
 }
