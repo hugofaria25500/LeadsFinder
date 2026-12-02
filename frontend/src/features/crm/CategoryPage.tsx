@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useDeferredValue, useState, type ReactNode } from 'react'
+import { useDeferredValue, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Icon } from '../../components/icons'
 import { Button, Card, EmptyState, PageHeader, fieldClass } from '../../components/ui'
-import { ROUTES } from '../../routes'
+import { ROUTES, categoryIdFromSlug } from '../../routes'
 import { changeStatus, deleteCategory, listCategories, listCompanies } from './api'
 import { CategoryDialog } from './CategoryDialog'
 import { CompanyDrawer } from './CompanyDrawer'
@@ -22,7 +22,8 @@ const SORTS = [
 
 /** One category: its leads in a table, with filters, and a drawer to add/edit. */
 export function CategoryPage() {
-  const categoryId = Number(useParams().id)
+  const slug = useParams().slug
+  const categoryId = categoryIdFromSlug(slug)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -63,6 +64,12 @@ export function CategoryPage() {
     mutationFn: () => deleteCategory(categoryId),
     onSuccess: () => { queryClient.invalidateQueries(); navigate(ROUTES.home) },
   })
+
+  // If the category was renamed, an old link still works; show the current name in the address bar.
+  const canonical = category ? ROUTES.category(category) : null
+  useEffect(() => {
+    if (canonical && canonical !== `/categorias/${slug}`) navigate({ pathname: canonical, search: params.toString() }, { replace: true })
+  }, [canonical, slug, navigate, params])
 
   if (categories.isSuccess && !category) {
     return <EmptyState title="Categoria não encontrada" text="Pode ter sido apagada." />

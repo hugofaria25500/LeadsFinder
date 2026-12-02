@@ -46,7 +46,7 @@ export function Layout() {
         <p className="mb-2 mt-7 px-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Categorias</p>
         <div className="-mx-1 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-1">
           {categories.data?.map((c) => (
-            <NavLink key={c.id} to={ROUTES.category(c.id)} className={linkClass}>
+            <NavLink key={c.id} to={ROUTES.category(c)} className={linkClass}>
               <span className={`h-2 w-2 shrink-0 rounded-full ${COLOR_STYLE[c.color].dot}`} />
               <span className="min-w-0 flex-1 truncate">{c.name}</span>
               <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">{c.companyCount}</span>

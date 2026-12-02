@@ -1,13 +1,18 @@
 ---
 name: new-feature-branch
-description: Start or finish a feature following the project git workflow (branch per feature, PR into main). Use when beginning or wrapping up a roadmap step.
+description: Start and finish a change with the project git workflow (one branch per change, squash-merge PR into main). Use for every change, however small.
 ---
-Start:
-1. `git checkout main && git pull`, then `git checkout -b <type>/<name>` (names in docs/PLAN.md).
+Start
+1. `git checkout main && git pull`, then `git checkout -b <feat|fix|chore>/<short-name>`. Never commit on `main`.
 
-Finish:
-1. Run tests/build for the touched area.
-2. Run the `security-reviewer` agent on the diff and fix real findings.
-3. Commit with `feat:`/`chore:`/`fix:` prefix; push with `git push -u origin <branch>`.
-4. Open a PR into `main` with `gh pr create` (summary + test notes). Never commit to `main` directly.
-5. Move to the next step in docs/PLAN.md.
+Finish (do all of it unless the user says to stop before merging)
+1. Tests and build of what you touched:
+   - frontend: from PowerShell in `C:\...` (upper-case drive, or Vitest breaks) `npm test` and `npm run build`
+   - backend: `JAVA_HOME=<JDK 25> ./mvnw -q test`
+2. UI change? Run the `visual-check` skill. Schema change? Use `add-lead-field`.
+3. Security-relevant change (input, URLs, files, auth)? Run the `security-reviewer` agent and fix real findings.
+4. Commit: short imperative subject (`feat: ...`), end with the Co-Authored-By line from the session.
+5. `git push -u origin <branch>`; `gh pr create --base main` (needs `export PATH="$PATH:/c/Program Files/GitHub CLI"` in Claude's bash);
+   `gh pr merge --squash --delete-branch`; `git checkout main && git pull`.
+6. Report in Portuguese: what changed, what was verified, what could NOT be verified, and any restart the user must do
+   (new migration -> restart `dev.bat`).
