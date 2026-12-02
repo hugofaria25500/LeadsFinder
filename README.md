@@ -6,7 +6,7 @@ how good it is, and ranks them as sales opportunities for web/app services. Data
 ## Stack
 - **Desktop:** Electron
 - **Frontend:** React + TypeScript + Tailwind (Vite)
-- **Backend:** Java 21 + Spring Boot, SQLite (local file)
+- **Backend:** Java 25 + Spring Boot, SQLite (local file)
 
 ## Layout
 | Folder | Purpose |
@@ -18,7 +18,7 @@ how good it is, and ranks them as sales opportunities for web/app services. Data
 | `.claude/` | Agents and skills used by Claude Code |
 
 ## Requirements
-JDK 21, Node 20+. See `docs/PLAN.md` for the roadmap.
+JDK 25, Node 20+. See `docs/PLAN.md` for the roadmap.
 
 ## Workflow
 One branch per feature (`feat/...`, `chore/...`), merged to `main` through a pull request.
