@@ -1,0 +1,6 @@
+/* Tailwind v4: a single import enables all utility classes. */
+@import 'tailwindcss';
+
+body {
+  @apply bg-slate-50 text-slate-900;
+}
