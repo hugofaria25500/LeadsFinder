@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+target/
+build/
+# Local data (SQLite DB lives here) - never commit user data
+data/
+*.db
+*.sqlite
+# Secrets - API keys must never be committed
+.env
+.env.*
+*.pem
+application-local.yml
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json
