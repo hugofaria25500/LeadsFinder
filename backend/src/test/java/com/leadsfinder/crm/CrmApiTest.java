@@ -199,6 +199,19 @@ class CrmApiTest {
     }
 
     @Test
+    void clearingTheHistoryRemovesAllEntriesButKeepsTheLead() throws Exception {
+        long id = newCompany(newCategory("C"), "\"name\":\"A\"");
+        mvc.perform(json(post("/api/companies/" + id + "/notes"), "{\"content\":\"Called\"}")).andExpect(status().isCreated());
+        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"MEETING\"}")); // adds an automatic line
+
+        mvc.perform(authed(delete("/api/companies/" + id + "/notes"))).andExpect(status().isNoContent());
+
+        mvc.perform(authed(get("/api/companies/" + id + "/notes"))).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(authed(get("/api/companies/" + id))).andExpect(status().isOk());
+        mvc.perform(authed(delete("/api/companies/99999/notes"))).andExpect(status().isNotFound());
+    }
+
+    @Test
     void dashboardCountsAndListsOverdueFollowUps() throws Exception {
         long cat = newCategory("Clinics");
         newCompany(cat, "\"name\":\"Open\",\"nextFollowUp\":\"2020-01-01\"");

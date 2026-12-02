@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button, Drawer, Field, fieldClass } from '../../components/ui'
-import { addNote, deleteCompany, deleteNote, getCompany, listCategories, listNotes, saveCompany } from './api'
+import { addNote, clearNotes, deleteCompany, deleteNote, getCompany, listCategories, listNotes, saveCompany } from './api'
 import { formatDateTime, formatPhone, todayIso } from './format'
 import { companyFormSchema, type CompanyFormInput, type CompanyFormValues } from './schema'
 import { STATUSES, STATUS_LABEL, describeNote, potentialStyle } from './types'
@@ -200,13 +200,24 @@ function Timeline({ companyId }: { companyId: number }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['notes', companyId] })
   const add = useMutation({ mutationFn: () => addNote(companyId, text.trim()), onSuccess: () => { setText(''); refresh() } })
   const remove = useMutation({ mutationFn: (noteId: number) => deleteNote(companyId, noteId), onSuccess: refresh })
+  const clear = useMutation({ mutationFn: () => clearNotes(companyId), onSuccess: refresh })
 
   return (
     <section className="mt-8 border-t border-slate-200 pt-6">
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-indigo-700"><Icon name="clock" className="h-3.5 w-3.5" /></span>
-        Histórico
-      </h3>
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-indigo-700"><Icon name="clock" className="h-3.5 w-3.5" /></span>
+          Histórico
+        </h3>
+        {/* Only offered when there is something to clear; asks first because it cannot be undone. */}
+        {!!notes.data?.length && (
+          <button type="button" disabled={clear.isPending}
+            onClick={() => window.confirm('Limpar todo o histórico desta lead? Não dá para desfazer.') && clear.mutate()}
+            className="text-xs text-slate-400 transition hover:text-rose-500 disabled:opacity-50">
+            Limpar histórico
+          </button>
+        )}
+      </div>
       <form className="mb-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) add.mutate() }}>
         <input className={fieldClass} placeholder="Regista um contacto ou nota..." maxLength={2000} value={text}
           onChange={(e) => setText(e.target.value)} />
