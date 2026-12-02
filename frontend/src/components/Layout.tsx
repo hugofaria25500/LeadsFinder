@@ -5,10 +5,11 @@ import { apiFetch, isInstalledApp } from '../api/client'
 import { listCategories } from '../features/crm/api'
 import { CategoryDialog } from '../features/crm/CategoryDialog'
 import { COLOR_STYLE } from '../features/crm/types'
+import { Icon } from './icons'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-    isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100'
+  `flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+    isActive ? 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-500/20' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
   }`
 
 /** App shell: sidebar with the categories on the left, the current page on the right. */
@@ -32,42 +33,42 @@ export function Layout() {
 
   return (
     <div className="flex h-screen">
-      <nav className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-surface px-3 py-5">
-        <div className="mb-6 flex items-center gap-2.5 px-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">L</span>
-          <span className="text-base font-semibold tracking-tight">LeadsFinder</span>
+      <nav className="flex w-64 shrink-0 flex-col border-r border-white/5 bg-surface/95 px-3 py-5">
+        <div className="mb-7 flex items-center gap-3 px-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 text-sm font-bold text-white shadow-lg shadow-indigo-900/50">L</span>
+          <span className="text-lg font-semibold tracking-tight">LeadsFinder</span>
         </div>
 
-        <NavLink to="/" end className={linkClass}>Início</NavLink>
+        <NavLink to="/" end className={linkClass}><Icon name="home" /> Início</NavLink>
 
-        <p className="mb-1 mt-6 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Categorias</p>
+        <p className="mb-2 mt-7 px-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Categorias</p>
         <div className="-mx-1 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-1">
           {categories.data?.map((c) => (
             <NavLink key={c.id} to={`/c/${c.id}`} className={linkClass}>
               <span className={`h-2 w-2 shrink-0 rounded-full ${COLOR_STYLE[c.color].dot}`} />
               <span className="min-w-0 flex-1 truncate">{c.name}</span>
-              <span className="text-xs font-normal text-slate-400">{c.companyCount}</span>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">{c.companyCount}</span>
             </NavLink>
           ))}
           <button onClick={() => setCreating(true)}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100">
-            <span className="flex h-2 w-2 shrink-0 justify-center text-base leading-none">+</span> Nova categoria
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
+            <Icon name="plus" className="h-3.5 w-3.5" /> Nova categoria
           </button>
         </div>
 
-        <div className="space-y-0.5 border-t border-slate-100 pt-3">
-          <NavLink to="/dados" className={linkClass}>Dados e cópias</NavLink>
+        <div className="space-y-0.5 border-t border-white/5 pt-3">
+          <NavLink to="/dados" className={linkClass}><Icon name="database" /> Dados e cópias</NavLink>
           {isInstalledApp() && (
             <button disabled={quit.isPending} onClick={() => window.confirm('Fechar o LeadsFinder?') && quit.mutate()}
-              className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50">
-              Sair
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50">
+              <Icon name="power" /> Sair
             </button>
           )}
         </div>
       </nav>
 
       <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-6xl px-8 py-8">
+        <div className="mx-auto max-w-7xl px-8 py-9">
           <Outlet />
         </div>
       </main>

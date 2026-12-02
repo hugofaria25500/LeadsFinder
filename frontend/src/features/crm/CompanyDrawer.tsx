@@ -1,22 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button, Drawer, Field, fieldClass } from '../../components/ui'
 import { addNote, deleteCompany, deleteNote, getCompany, listCategories, listNotes, saveCompany } from './api'
-import { formatDateTime } from './format'
+import { formatDateTime, todayIso } from './format'
 import { companyFormSchema, type CompanyFormInput, type CompanyFormValues } from './schema'
-import { STATUSES, STATUS_LABEL } from './types'
+import { STATUSES, STATUS_LABEL, describeNote } from './types'
+import { Icon, type IconName } from '../../components/icons'
 
 interface Props {
-  /** A company id to edit, or "new" to create one. */
+  /** A lead id to edit, or "new" to create one. */
   target: number | 'new'
-  /** Category pre-selected for new companies. */
+  /** Category pre-selected for new leads. */
   categoryId: number
   onClose: () => void
 }
 
-/** Slide-over panel to add or edit a company, with its notes timeline underneath. */
+/** Slide-over panel to add or edit a lead, with its history underneath. */
 export function CompanyDrawer({ target, categoryId, onClose }: Props) {
   const companyId = target === 'new' ? null : target
   const queryClient = useQueryClient()
@@ -24,11 +25,11 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
   const categories = useQuery({ queryKey: ['categories'], queryFn: listCategories })
   const existing = useQuery({ queryKey: ['company', companyId], queryFn: () => getCompany(companyId!), enabled: companyId !== null })
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<CompanyFormInput, unknown, CompanyFormValues>({
+  const { register, handleSubmit, reset, formState: { errors, submitCount } } = useForm<CompanyFormInput, unknown, CompanyFormValues>({
     resolver: zodResolver(companyFormSchema),
     defaultValues: {
       categoryId: String(categoryId), name: '', contactName: '', phone: '', email: '', website: '',
-      opportunity: '', value: '', status: 'NEW', nextFollowUp: '',
+      notes: '', leadDate: todayIso(), status: 'NEW', nextFollowUp: '', // new leads start dated today
     },
   })
 
@@ -40,8 +41,8 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
     if (!c) return
     reset({
       categoryId: String(c.categoryId), name: c.name, contactName: c.contactName ?? '', phone: c.phone ?? '',
-      email: c.email ?? '', website: c.website ?? '', opportunity: c.opportunity ?? '',
-      value: c.value == null ? '' : String(c.value), status: c.status, nextFollowUp: c.nextFollowUp ?? '',
+      email: c.email ?? '', website: c.website ?? '', notes: c.notes ?? '',
+      leadDate: c.leadDate, status: c.status, nextFollowUp: c.nextFollowUp ?? '',
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadedId, reset])
@@ -59,59 +60,84 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
     onSuccess: () => { refresh(); onClose() },
   })
 
+  // What is missing, listed under the form after a failed save attempt (each message only once).
+  const problems = submitCount > 0 ? [...new Set(Object.values(errors).map((e) => e?.message).filter(Boolean))] : []
+
   return (
-    <Drawer title={companyId ? 'Empresa' : 'Nova empresa'} onClose={onClose}>
-      <form onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-4">
-        <Field label="Empresa *" error={errors.name?.message}>
-          <input autoFocus={!companyId} className={fieldClass} placeholder="Nome da empresa" {...register('name')} />
-        </Field>
+    <Drawer title={companyId ? 'Lead' : 'Nova lead'} onClose={onClose}
+      subtitle={companyId ? existing.data?.name : 'Preenche os dados mínimos para a guardar.'}>
+      <form noValidate onSubmit={handleSubmit((v) => save.mutate(v))} className="space-y-6">
+        <Section icon="inbox" title="Lead">
+          <Field label="Empresa" required error={errors.name?.message}>
+            <input autoFocus={!companyId} className={fieldClass} placeholder="Nome da empresa" {...register('name')} />
+          </Field>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Categoria" required error={errors.categoryId?.message}>
+              <select className={fieldClass} {...register('categoryId')}>
+                {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </Field>
+            <Field label="Data da lead" required error={errors.leadDate?.message}>
+              <input type="date" className={fieldClass} {...register('leadDate')} />
+            </Field>
+          </div>
+        </Section>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="Pessoa de contacto" error={errors.contactName?.message}>
-            <input className={fieldClass} {...register('contactName')} />
-          </Field>
-          <Field label="Telefone" error={errors.phone?.message}>
-            <input className={fieldClass} {...register('phone')} />
-          </Field>
-          <Field label="Email" error={errors.email?.message}>
-            <input className={fieldClass} {...register('email')} />
-          </Field>
-          <Field label="Website" error={errors.website?.message}>
-            <input className={fieldClass} placeholder="exemplo.pt" {...register('website')} />
-          </Field>
-        </div>
+        <Section icon="user" title="Contacto" hint="Indica pelo menos um telefone ou um email.">
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Pessoa de contacto" error={errors.contactName?.message}>
+              <input className={fieldClass} {...register('contactName')} />
+            </Field>
+            <Field label="Telefone" error={errors.phone?.message}>
+              <input inputMode="tel" className={fieldClass} placeholder="912 345 678" {...register('phone')} />
+            </Field>
+            <Field label="Email" error={errors.email?.message}>
+              <input inputMode="email" className={fieldClass} placeholder="nome@empresa.pt" {...register('email')} />
+            </Field>
+            <Field label="Website" error={errors.website?.message}>
+              <input className={fieldClass} placeholder="exemplo.pt" {...register('website')} />
+            </Field>
+          </div>
+        </Section>
 
-        <Field label="Oportunidade (o que queres vender)" error={errors.opportunity?.message}>
-          <input className={fieldClass} placeholder="Ex: Site novo + marcações online" {...register('opportunity')} />
-        </Field>
+        <Section icon="calendar" title="Acompanhamento">
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Estado">
+              <select className={fieldClass} {...register('status')}>
+                {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+              </select>
+            </Field>
+            <Field label="Próximo contacto" error={errors.nextFollowUp?.message}>
+              <input type="date" className={fieldClass} {...register('nextFollowUp')} />
+            </Field>
+          </div>
+          <Field label="Notas" error={errors.notes?.message}>
+            <textarea rows={3} maxLength={2000} className={`${fieldClass} resize-y`}
+              placeholder="Ex: Site desatualizado, quer marcações online..." {...register('notes')} />
+          </Field>
+        </Section>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="Valor estimado (€)" error={errors.value?.message}>
-            <input inputMode="numeric" className={fieldClass} placeholder="1500" {...register('value')} />
-          </Field>
-          <Field label="Próximo contacto" error={errors.nextFollowUp?.message}>
-            <input type="date" className={fieldClass} {...register('nextFollowUp')} />
-          </Field>
-          <Field label="Estado">
-            <select className={fieldClass} {...register('status')}>
-              {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-            </select>
-          </Field>
-          <Field label="Categoria">
-            <select className={fieldClass} {...register('categoryId')}>
-              {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </Field>
-        </div>
+        {/* Error box under the form: says exactly what is missing */}
+        {problems.length > 0 && (
+          <div role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-rose-500/30">
+            <p className="flex items-center gap-2 font-medium"><Icon name="alert" /> Falta preencher para guardar:</p>
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-9">
+              {problems.map((p) => <li key={p}>{p}</li>)}
+            </ul>
+          </div>
+        )}
+        {save.isError && (
+          <div role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-rose-500/30">
+            Não foi possível guardar. Confirma os campos e tenta outra vez.
+          </div>
+        )}
 
-        {save.isError && <p className="text-sm text-rose-600">Não foi possível guardar. Confirma os campos.</p>}
-
-        <div className="flex items-center gap-2 pt-2">
+        <div className="flex items-center gap-2 border-t border-slate-200 pt-5">
           <Button type="submit" variant="primary" disabled={save.isPending}>Guardar</Button>
           <Button type="button" onClick={onClose}>Cancelar</Button>
           {companyId && (
             <Button type="button" variant="danger" className="ml-auto" disabled={remove.isPending}
-              onClick={() => window.confirm('Apagar esta empresa e as suas notas?') && remove.mutate()}>
+              onClick={() => window.confirm('Apagar esta lead e o seu histórico?') && remove.mutate()}>
               Apagar
             </Button>
           )}
@@ -123,7 +149,23 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
   )
 }
 
-/** Notes you write plus automatic "status changed" lines, newest first. */
+/** A titled group of fields inside the form. */
+function Section({ icon, title, hint, children }: { icon: IconName; title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="space-y-4">
+      <div>
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-indigo-700"><Icon name={icon} className="h-3.5 w-3.5" /></span>
+          {title}
+        </h3>
+        {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** Your notes about contacts plus automatic "status changed" lines, newest first. */
 function Timeline({ companyId }: { companyId: number }) {
   const queryClient = useQueryClient()
   const [text, setText] = useState('')
@@ -135,9 +177,12 @@ function Timeline({ companyId }: { companyId: number }) {
 
   return (
     <section className="mt-8 border-t border-slate-200 pt-6">
-      <h3 className="mb-3 text-sm font-semibold text-slate-900">Notas e histórico</h3>
+      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
+        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-indigo-700"><Icon name="clock" className="h-3.5 w-3.5" /></span>
+        Histórico
+      </h3>
       <form className="mb-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) add.mutate() }}>
-        <input className={fieldClass} placeholder="Escreve uma nota..." maxLength={2000} value={text}
+        <input className={fieldClass} placeholder="Regista um contacto ou nota..." maxLength={2000} value={text}
           onChange={(e) => setText(e.target.value)} />
         <Button type="submit" variant="primary" disabled={!text.trim() || add.isPending}>Adicionar</Button>
       </form>
@@ -146,7 +191,7 @@ function Timeline({ companyId }: { companyId: number }) {
         {notes.data?.map((n) => (
           <li key={n.id} className={`rounded-lg px-3 py-2 text-sm ${n.automatic ? 'bg-slate-50 text-slate-500' : 'bg-surface ring-1 ring-slate-200'}`}>
             {/* Rendered as plain text: React escapes it, so notes can never inject HTML. */}
-            <p className="whitespace-pre-wrap">{n.content}</p>
+            <p className="whitespace-pre-wrap">{describeNote(n.content)}</p>
             <p className="mt-1 flex justify-between text-xs text-slate-400">
               {formatDateTime(n.createdAt)}
               {!n.automatic && (
@@ -155,7 +200,7 @@ function Timeline({ companyId }: { companyId: number }) {
             </p>
           </li>
         ))}
-        {notes.data?.length === 0 && <li className="text-sm text-slate-400">Ainda sem notas.</li>}
+        {notes.data?.length === 0 && <li className="text-sm text-slate-400">Ainda sem histórico.</li>}
       </ul>
     </section>
   )

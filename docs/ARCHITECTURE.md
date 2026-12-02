@@ -9,10 +9,11 @@ LeadsFinder.bat ──▶ javaw.exe -jar backend.jar ──▶ SQLite file (%APP
 There is no Electron: Windows Smart App Control blocks unsigned `.exe` files, but allows the signed Java runtime.
 A single Java process is both the web server and the API.
 
-## Data model (Flyway V6)
-`categories` (name, colour) → `companies` (the company *is* the opportunity: contact, opportunity text, value in euros,
-status NEW/CONTACTED/MEETING/PROPOSAL/WON/LOST, next follow-up) → `company_notes` (your notes + automatic
-"status changed" lines). Migrations V1–V5 belong to the earlier lead-finder design; V6 drops those tables.
+## Data model (Flyway V7)
+`categories` (name, colour) → `companies` (a **lead**: the company *is* the opportunity; required: company, category, lead date and a phone or an email;
+optional: contact person, website, notes, next contact; status NEW / CONTACTED / NO_ANSWER / MEETING / PROPOSAL / NEGOTIATION / WON / LOST)
+→ `company_notes` (your history entries + automatic "status changed" lines). The UI calls them "leads"; the code keeps the
+name `Company`. Migrations V1–V5 belong to the earlier lead-finder design; V6 drops those tables; V7 turns "opportunity" into "notes", removes the value and adds the lead date.
 
 ## Backend packages (`com.leadsfinder.*`)
 | Package | Purpose |

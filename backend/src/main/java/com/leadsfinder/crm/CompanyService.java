@@ -1,9 +1,12 @@
 package com.leadsfinder.crm;
 
 import com.leadsfinder.crm.Dtos.CompanyRequest;
+import com.leadsfinder.web.BadRequestException;
 import com.leadsfinder.web.NotFoundException;
 import jakarta.persistence.criteria.Predicate;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import org.springframework.data.domain.Page;
@@ -19,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CompanyService {
 
     // Only these columns may be used for sorting, so clients cannot sort by arbitrary fields.
-    private static final Set<String> SORTABLE = Set.of("name", "status", "value", "nextFollowUp", "updatedAt", "createdAt");
+    private static final Set<String> SORTABLE = Set.of("name", "status", "leadDate", "nextFollowUp", "updatedAt", "createdAt");
     private static final int MAX_PAGE_SIZE = 100;
 
     private final CompanyRepository companies;
@@ -33,14 +36,14 @@ public class CompanyService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Company> search(Long categoryId, String text, CompanyStatus status,
-                                int page, int size, String sortBy, boolean desc) {
+    public Page<Company> search(Long categoryId, String text, CompanyStatus status, LocalDate from, LocalDate to,
+                                boolean dueOnly, int page, int size, String sortBy, boolean desc) {
         // Clamp the inputs so a client cannot ask for a huge page or a negative one.
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         String field = SORTABLE.contains(sortBy) ? sortBy : "updatedAt";
         // "id" is a tie-breaker: without it, rows with equal values could repeat or vanish between pages.
         Sort sort = Sort.by(desc ? Sort.Direction.DESC : Sort.Direction.ASC, field).and(Sort.by("id"));
-        return companies.findAll(filter(categoryId, text, status), PageRequest.of(Math.max(page, 0), safeSize, sort));
+        return companies.findAll(filter(categoryId, text, status, from, to, dueOnly), PageRequest.of(Math.max(page, 0), safeSize, sort));
     }
 
     @Transactional(readOnly = true)
@@ -100,8 +103,12 @@ public class CompanyService {
 
     // ---------- helpers ----------
 
-    /** Optional filters: category, free text over name/contact/opportunity, exact status. */
-    private Specification<Company> filter(Long categoryId, String text, CompanyStatus status) {
+    /**
+     * Optional filters: category, free text over the visible fields, exact status, lead date range (inclusive),
+     * and "due only" = open leads whose next-contact date is today or earlier.
+     */
+    private Specification<Company> filter(Long categoryId, String text, CompanyStatus status,
+                                          LocalDate from, LocalDate to, boolean dueOnly) {
         return (root, query, cb) -> {
             List<Predicate> parts = new ArrayList<>();
             if (categoryId != null) {
@@ -114,10 +121,19 @@ public class CompanyService {
                 parts.add(cb.or(
                         cb.like(cb.lower(root.get("name")), pattern, '\\'),
                         cb.like(cb.lower(root.get("contactName")), pattern, '\\'),
-                        cb.like(cb.lower(root.get("opportunity")), pattern, '\\')));
+                        cb.like(cb.lower(root.get("phone")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("email")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("website")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("notes")), pattern, '\\')));
             }
             if (status != null) {
                 parts.add(cb.equal(root.get("status"), status));
+            }
+            if (from != null) parts.add(cb.greaterThanOrEqualTo(root.<LocalDate>get("leadDate"), from));
+            if (to != null) parts.add(cb.lessThanOrEqualTo(root.<LocalDate>get("leadDate"), to));
+            if (dueOnly) {
+                parts.add(cb.lessThanOrEqualTo(root.<LocalDate>get("nextFollowUp"), LocalDate.now()));
+                parts.add(root.get("status").in(Arrays.stream(CompanyStatus.values()).filter(CompanyStatus::isOpen).toList()));
             }
             return cb.and(parts.toArray(new Predicate[0]));
         };
@@ -132,14 +148,18 @@ public class CompanyService {
 
     /** Copies the request onto the entity. Blank text becomes null; an unset status keeps its current value. */
     private void apply(Company company, CompanyRequest r) {
+        // Minimum to be able to reach the lead: a phone number or an email.
+        if (blankToNull(r.phone()) == null && blankToNull(r.email()) == null) {
+            throw new BadRequestException("Provide at least a phone number or an email");
+        }
         company.setCategoryId(r.categoryId());
         company.setName(r.name().trim());
         company.setContactName(blankToNull(r.contactName()));
         company.setPhone(blankToNull(r.phone()));
         company.setEmail(blankToNull(r.email()));
         company.setWebsite(blankToNull(r.website()));
-        company.setOpportunity(blankToNull(r.opportunity()));
-        company.setValue(r.value());
+        company.setNotes(blankToNull(r.notes()));
+        company.setLeadDate(r.leadDate());
         company.setNextFollowUp(r.nextFollowUp()); // null clears the follow-up
         if (r.status() != null) company.setStatus(r.status());
     }

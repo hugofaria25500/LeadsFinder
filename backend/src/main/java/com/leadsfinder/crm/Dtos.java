@@ -1,8 +1,6 @@
 package com.leadsfinder.crm;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -42,20 +40,20 @@ public final class Dtos {
             @Email @Size(max = 200) String email,
             // Only http(s) URLs: blocks javascript:, file: and similar schemes.
             @Size(max = 500) @Pattern(regexp = "^https?://.+", message = "must start with http:// or https://") String website,
-            @Size(max = 300) String opportunity,
-            @Min(0) @Max(100_000_000) Integer value,
+            @Size(max = 2000) String notes,
+            @NotNull LocalDate leadDate,
             CompanyStatus status,
             LocalDate nextFollowUp) {
     }
 
     public record CompanyResponse(
             Long id, Long categoryId, String name, String contactName, String phone, String email, String website,
-            String opportunity, Integer value, CompanyStatus status, LocalDate nextFollowUp,
+            String notes, LocalDate leadDate, CompanyStatus status, LocalDate nextFollowUp,
             Instant createdAt, Instant updatedAt) {
 
         public static CompanyResponse from(Company c) {
             return new CompanyResponse(c.getId(), c.getCategoryId(), c.getName(), c.getContactName(), c.getPhone(),
-                    c.getEmail(), c.getWebsite(), c.getOpportunity(), c.getValue(), c.getStatus(),
+                    c.getEmail(), c.getWebsite(), c.getNotes(), c.getLeadDate(), c.getStatus(),
                     c.getNextFollowUp(), c.getCreatedAt(), c.getUpdatedAt());
         }
     }
@@ -82,7 +80,7 @@ public final class Dtos {
     }
 
     public record DashboardResponse(
-            long totalCompanies, long openCompanies, long openValue, long wonValue,
+            long totalCompanies, long openCompanies,
             Map<CompanyStatus, Long> byStatus, java.util.List<DueItem> followUpsDue) {
     }
 }

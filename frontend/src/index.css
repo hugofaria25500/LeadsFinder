@@ -35,6 +35,10 @@
   --color-violet-700: #c8b5ff;
   --color-amber-50: #33270f;
   --color-amber-700: #f6c66f;
+  --color-orange-50: #34200f;
+  --color-orange-700: #fdba74;
+  --color-teal-50: #0b2b2c;
+  --color-teal-700: #5eead4;
   --color-emerald-50: #0e2b23;
   --color-emerald-600: #34d399;
   --color-emerald-700: #6ee7b7;
@@ -50,9 +54,17 @@ html {
   color-scheme: dark;
 }
 
+/* Page background: flat dark with two soft coloured glows at the top, fixed while scrolling. */
 body {
   @apply bg-slate-50 font-sans text-slate-900 antialiased;
+  background-image:
+    radial-gradient(60rem 30rem at 15% -10%, rgb(99 102 241 / 0.14), transparent 60%),
+    radial-gradient(45rem 26rem at 95% -5%, rgb(139 92 246 / 0.10), transparent 60%);
+  background-attachment: fixed;
 }
+
+/* Thin, quiet scrollbars. */
+* { scrollbar-width: thin; scrollbar-color: #384155 transparent; }
 
 /* The drawer slides in from the right. */
 @keyframes drawer-in {

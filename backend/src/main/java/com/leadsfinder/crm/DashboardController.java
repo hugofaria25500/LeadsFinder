@@ -3,6 +3,7 @@ package com.leadsfinder.crm;
 import com.leadsfinder.crm.Dtos.DashboardResponse;
 import com.leadsfinder.crm.Dtos.DueItem;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -16,8 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class DashboardController {
 
-    private static final Set<CompanyStatus> OPEN = Set.of(
-            CompanyStatus.NEW, CompanyStatus.CONTACTED, CompanyStatus.MEETING, CompanyStatus.PROPOSAL);
+    // Every status that is not finished (not won / lost).
+    private static final Set<CompanyStatus> OPEN = Arrays.stream(CompanyStatus.values())
+            .filter(CompanyStatus::isOpen).collect(Collectors.toSet());
 
     private final CompanyRepository companies;
     private final CategoryRepository categories;
@@ -42,7 +44,6 @@ public class DashboardController {
                         c.getStatus(), c.getNextFollowUp()))
                 .toList();
 
-        return new DashboardResponse(companies.count(), open, companies.sumValueByStatusIn(OPEN),
-                companies.sumValueByStatusIn(Set.of(CompanyStatus.WON)), byStatus, due);
+        return new DashboardResponse(companies.count(), open, byStatus, due);
     }
 }
