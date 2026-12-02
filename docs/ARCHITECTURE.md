@@ -28,7 +28,7 @@ name `Company`. Migrations V1–V5 belong to the earlier lead-finder design; V6 
 `api/client.ts` is the only code that calls the backend; `api/session.ts` reads the token from the URL fragment.
 `components/ui.tsx` is the small design kit (Button, Field, Card, Modal, Drawer...). Screens live in `features/crm`
 (Home, Category, company drawer) and `features/data`. Server data uses TanStack Query, forms use React Hook Form + Zod.
-The open company is kept in the URL (`#/c/1?empresa=5`).
+The open company is kept in the URL (`#/categorias/1?lead=5`; all addresses live in `frontend/src/routes.ts`).
 
 ## Security decisions
 | Risk | Measure |

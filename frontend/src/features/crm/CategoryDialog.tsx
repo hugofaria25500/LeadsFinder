@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Field, Modal, fieldClass } from '../../components/ui'
+import { ROUTES } from '../../routes'
 import { saveCategory } from './api'
 import { COLOR_NAMES, COLOR_STYLE, type Category, type ColorName } from './types'
 
@@ -17,7 +18,7 @@ export function CategoryDialog({ existing, onClose }: { existing?: Category; onC
     onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ['categories'] })
       onClose()
-      if (!existing) navigate(`/c/${saved.id}`) // jump straight into the new category
+      if (!existing) navigate(ROUTES.category(saved.id)) // jump straight into the new category
     },
   })
 

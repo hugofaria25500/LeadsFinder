@@ -3,6 +3,7 @@ import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Icon } from '../../components/icons'
 import { Button, Card, EmptyState, PageHeader, fieldClass } from '../../components/ui'
+import { ROUTES } from '../../routes'
 import { changeStatus, deleteCategory, listCategories, listCompanies } from './api'
 import { CategoryDialog } from './CategoryDialog'
 import { CompanyDrawer } from './CompanyDrawer'
@@ -60,7 +61,7 @@ export function CategoryPage() {
   })
   const remove = useMutation({
     mutationFn: () => deleteCategory(categoryId),
-    onSuccess: () => { queryClient.invalidateQueries(); navigate('/') },
+    onSuccess: () => { queryClient.invalidateQueries(); navigate(ROUTES.home) },
   })
 
   if (categories.isSuccess && !category) {
