@@ -49,6 +49,10 @@ export function describeNote(content: string): string {
   return `Estado: ${label(m[1])} → ${label(m[2])}`
 }
 
+/** Colour of the potential badge: low = red, medium = amber, high = green (same solid look as the status badges). */
+export const potentialStyle = (n: number): string =>
+  n >= 7 ? 'bg-emerald-400 text-slate-50' : n >= 4 ? 'bg-amber-400 text-slate-50' : 'bg-rose-400 text-slate-50'
+
 export const COLOR_NAMES = ['indigo', 'blue', 'teal', 'emerald', 'amber', 'rose', 'violet', 'slate'] as const
 export type ColorName = (typeof COLOR_NAMES)[number]
 
@@ -80,6 +84,7 @@ export interface Company {
   email: string | null
   website: string | null
   location: string | null
+  potential: number | null // your own rating 0-10, null = not rated
   notes: string | null
   leadDate: string // yyyy-mm-dd
   status: Status

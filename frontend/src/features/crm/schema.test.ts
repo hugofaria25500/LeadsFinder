@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { companyFormSchema, normalizeWebsite, toRequestBody } from './schema'
 
 const valid = {
-  categoryId: '1', name: 'Clinica Sol', contactName: '', phone: '912345678', email: '', website: '', location: '',
+  categoryId: '1', name: 'Clinica Sol', contactName: '', phone: '912345678', email: '', website: '', location: '', potential: '',
   notes: '', leadDate: '2026-01-15', status: 'NEW', nextFollowUp: '',
 }
 
@@ -29,6 +29,11 @@ describe('companyFormSchema', () => {
     expect(messages({ ...valid, leadDate: '' })).toContain('Indica a data da lead')
   })
 
+  it('accepts potential 0 to 10 or empty and rejects the rest', () => {
+    for (const ok of ['', '0', '7', '10']) expect(companyFormSchema.safeParse({ ...valid, potential: ok }).success).toBe(true)
+    for (const bad of ['11', '-1', 'x']) expect(messages({ ...valid, potential: bad })).toContain('O potencial vai de 0 a 10')
+  })
+
   it('rejects a bad email', () => {
     expect(messages({ ...valid, email: 'nope' })).toContain('O email não é válido')
   })
@@ -40,6 +45,8 @@ describe('request conversion', () => {
     expect(body.contactName).toBeNull()
     expect(body.notes).toBe('Ligar de manhã')
     expect(body.leadDate).toBe('2026-01-15')
+    expect(body.potential).toBeNull()
+    expect(toRequestBody(companyFormSchema.parse({ ...valid, potential: '8' })).potential).toBe(8)
   })
 
   it('adds https:// to bare domains and never produces other schemes', () => {

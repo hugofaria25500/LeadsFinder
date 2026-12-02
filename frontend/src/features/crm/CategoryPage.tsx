@@ -8,12 +8,13 @@ import { CategoryDialog } from './CategoryDialog'
 import { CompanyDrawer } from './CompanyDrawer'
 import { formatDate, formatPhone, initials, isOverdue, shortUrl } from './format'
 import { StatusSelect } from './StatusSelect'
-import { COLOR_STYLE, STATUSES, STATUS_DOT, STATUS_LABEL, type ColorName, type Company, type Status } from './types'
+import { COLOR_STYLE, STATUSES, STATUS_DOT, STATUS_LABEL, potentialStyle, type ColorName, type Company, type Status } from './types'
 
 const SORTS = [
   { value: 'updatedAt', label: 'Mais recentes', desc: true },
   { value: 'leadDate', label: 'Data da lead (nova → antiga)', desc: true },
   { value: 'leadDate', label: 'Data da lead (antiga → nova)', desc: false },
+  { value: 'potential', label: 'Maior potencial', desc: true },
   { value: 'name', label: 'Empresa (A-Z)', desc: false },
   { value: 'nextFollowUp', label: 'Próximo contacto', desc: false },
 ]
@@ -149,7 +150,7 @@ export function CategoryPage() {
       {(all.length > 0 || filtering) && (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[66rem] text-left text-sm">
+            <table className="w-full min-w-[72rem] text-left text-sm">
               <thead className="border-b border-white/5 bg-slate-50/60 text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-4 py-3.5 font-medium">Empresa</th>
@@ -159,6 +160,7 @@ export function CategoryPage() {
                   <th className="px-3 py-3.5 font-medium">Website</th>
                   <th className="px-3 py-3.5 font-medium">Localização</th>
                   <th className="px-3 py-3.5 font-medium">Data</th>
+                  <th className="px-3 py-3.5 text-center font-medium">Potencial</th>
                   <th className="px-3 py-3.5 font-medium">Estado</th>
                   <th className="px-3 py-3.5 font-medium">Próx. contacto</th>
                 </tr>
@@ -169,7 +171,7 @@ export function CategoryPage() {
                     onStatus={(status) => move.mutate({ id: c.id, status })} />
                 ))}
                 {visible.length === 0 && (
-                  <tr><td colSpan={9} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
+                  <tr><td colSpan={10} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
                 )}
               </tbody>
             </table>
@@ -229,6 +231,11 @@ function Row({ lead: c, color, onOpen, onStatus }: { lead: Company; color: Color
       </td>
       <td className="px-3 py-3 text-slate-600"><span className="block max-w-[10rem] truncate">{c.location ?? dash}</span></td>
       <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatDate(c.leadDate)}</td>
+      <td className="px-3 py-3 text-center">
+        {c.potential == null ? dash : (
+          <span className={`inline-block min-w-[3rem] rounded-full px-2.5 py-1 text-xs font-semibold ${potentialStyle(c.potential)}`}>{c.potential}/10</span>
+        )}
+      </td>
       <td className="px-3 py-3"><StatusSelect value={c.status} onChange={onStatus} /></td>
       <td className={`whitespace-nowrap px-3 py-3 ${isOverdue(c.nextFollowUp) ? 'font-medium text-rose-500' : 'text-slate-600'}`}>
         {c.nextFollowUp ? formatDate(c.nextFollowUp) : dash}

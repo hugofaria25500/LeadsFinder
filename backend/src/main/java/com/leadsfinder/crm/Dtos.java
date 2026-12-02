@@ -1,6 +1,8 @@
 package com.leadsfinder.crm;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -41,6 +43,7 @@ public final class Dtos {
             // Only http(s) URLs: blocks javascript:, file: and similar schemes.
             @Size(max = 500) @Pattern(regexp = "^https?://.+", message = "must start with http:// or https://") String website,
             @Size(max = 200) String location,
+            @Min(0) @Max(10) Integer potential,
             @Size(max = 2000) String notes,
             @NotNull LocalDate leadDate,
             CompanyStatus status,
@@ -49,12 +52,12 @@ public final class Dtos {
 
     public record CompanyResponse(
             Long id, Long categoryId, String name, String contactName, String phone, String email, String website,
-            String location, String notes, LocalDate leadDate, CompanyStatus status, LocalDate nextFollowUp,
+            String location, Integer potential, String notes, LocalDate leadDate, CompanyStatus status, LocalDate nextFollowUp,
             Instant createdAt, Instant updatedAt) {
 
         public static CompanyResponse from(Company c) {
             return new CompanyResponse(c.getId(), c.getCategoryId(), c.getName(), c.getContactName(), c.getPhone(),
-                    c.getEmail(), c.getWebsite(), c.getLocation(), c.getNotes(), c.getLeadDate(), c.getStatus(),
+                    c.getEmail(), c.getWebsite(), c.getLocation(), c.getPotential(), c.getNotes(), c.getLeadDate(), c.getStatus(),
                     c.getNextFollowUp(), c.getCreatedAt(), c.getUpdatedAt());
         }
     }
