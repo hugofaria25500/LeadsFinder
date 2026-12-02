@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class LeadService {
 
     // Only these columns may be used for sorting, so clients cannot sort by arbitrary fields.
-    private static final Set<String> SORTABLE = Set.of("name", "city", "status", "nextFollowUp", "createdAt", "updatedAt");
+    private static final Set<String> SORTABLE = Set.of("name", "city", "status", "nextFollowUp", "opportunityScore", "createdAt", "updatedAt");
     private static final int MAX_PAGE_SIZE = 100;
 
     private final LeadRepository repository;
@@ -33,12 +33,12 @@ public class LeadService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Lead> search(String text, LeadStatus status, int page, int size, String sortBy, boolean desc) {
+    public Page<Lead> search(String text, LeadStatus status, Integer minScore, int page, int size, String sortBy, boolean desc) {
         // Clamp the inputs so a client cannot ask for a huge page or a negative one.
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         String sortField = SORTABLE.contains(sortBy) ? sortBy : "createdAt";
         Sort sort = Sort.by(desc ? Sort.Direction.DESC : Sort.Direction.ASC, sortField);
-        return repository.findAll(filter(text, status), PageRequest.of(Math.max(page, 0), safeSize, sort));
+        return repository.findAll(filter(text, status, minScore), PageRequest.of(Math.max(page, 0), safeSize, sort));
     }
 
     @Transactional(readOnly = true)
@@ -146,7 +146,7 @@ public class LeadService {
     }
 
     /** Builds the optional filters: free text over name/city/category, and exact status. */
-    private Specification<Lead> filter(String text, LeadStatus status) {
+    private Specification<Lead> filter(String text, LeadStatus status, Integer minScore) {
         return (root, query, cb) -> {
             List<jakarta.persistence.criteria.Predicate> parts = new ArrayList<>();
             if (text != null && !text.isBlank()) {
@@ -157,6 +157,9 @@ public class LeadService {
                         cb.like(cb.lower(root.get("name")), pattern, '\\'),
                         cb.like(cb.lower(root.get("city")), pattern, '\\'),
                         cb.like(cb.lower(root.get("category")), pattern, '\\')));
+            }
+            if (minScore != null) {
+                parts.add(cb.greaterThanOrEqualTo(root.get("opportunityScore"), minScore));
             }
             if (status != null) {
                 parts.add(cb.equal(root.get("status"), status));

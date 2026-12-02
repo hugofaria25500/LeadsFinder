@@ -144,6 +144,23 @@ class LeadControllerTest {
     }
 
     @Test
+    void scoreIsStoredFilteredAndShownOnTheDashboard() throws Exception {
+        createLead("{\"name\":\"No site\",\"email\":\"a@b.pt\",\"websiteStatus\":\"NOT_FOUND\",\"nextFollowUp\":\"2020-01-01\"}");
+        createLead("{\"name\":\"Closed\",\"websiteStatus\":\"NOT_FOUND\",\"status\":\"WON\"}");
+
+        mvc.perform(authed(get("/api/leads?minScore=50&sort=opportunityScore")))
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].opportunityScore").value(85)); // 70 (no site) + 15 (email)
+
+        mvc.perform(authed(get("/api/dashboard")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.byStatus.WON").value(1))
+                .andExpect(jsonPath("$.topOpportunities.length()").value(1))   // closed lead excluded
+                .andExpect(jsonPath("$.followUpsDue[0].name").value("No site")); // overdue follow-up
+    }
+
+    @Test
     void requiresToken() throws Exception {
         mvc.perform(get("/api/leads")).andExpect(status().isUnauthorized());
     }

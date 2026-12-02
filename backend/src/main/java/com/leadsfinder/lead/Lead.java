@@ -65,6 +65,9 @@ public class Lead {
     @Column(name = "site_checked_at")
     private Instant siteCheckedAt;
 
+    @Column(name = "opportunity_score", nullable = false)
+    private int opportunityScore;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -76,11 +79,18 @@ public class Lead {
     void onCreate() {
         createdAt = Instant.now();
         updatedAt = createdAt;
+        opportunityScore = OpportunityScorer.score(this);
     }
 
     @PreUpdate
     void onUpdate() {
         updatedAt = Instant.now();
+        opportunityScore = OpportunityScorer.score(this); // always in sync with the lead's data
+    }
+
+    /** Recomputes the score (used at startup so existing rows follow the current rules). */
+    public void refreshScore() {
+        opportunityScore = OpportunityScorer.score(this);
     }
 
     // --- getters / setters (plain Java so the code stays easy to read) ---
@@ -121,6 +131,7 @@ public class Lead {
     public void setSiteReasons(String siteReasons) { this.siteReasons = siteReasons; }
     public Instant getSiteCheckedAt() { return siteCheckedAt; }
     public void setSiteCheckedAt(Instant siteCheckedAt) { this.siteCheckedAt = siteCheckedAt; }
+    public int getOpportunityScore() { return opportunityScore; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

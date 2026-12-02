@@ -8,6 +8,7 @@ export interface LeadQuery {
   page: number
   sort: string
   desc: boolean
+  minScore?: number // only leads with at least this opportunity score
   size?: number // page size, defaults to 20
 }
 
@@ -16,6 +17,7 @@ export function listLeads(query: LeadQuery) {
   const params = new URLSearchParams({ page: String(query.page), size: String(query.size ?? 20), sort: query.sort, desc: String(query.desc) })
   if (query.q) params.set('q', query.q)
   if (query.status) params.set('status', query.status)
+  if (query.minScore) params.set('minScore', String(query.minScore))
   return apiFetch<Page<Lead>>(`/api/leads?${params}`)
 }
 
