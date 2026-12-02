@@ -44,6 +44,8 @@ class BackupTest {
         assertEquals("'=HYPERLINK(\"http://evil\")".replace("\"", "\"\"").replaceFirst("^", "\"").concat("\""),
                 CsvWriter.cell("=HYPERLINK(\"http://evil\")")); // formula neutralised with ' and then quoted
         assertEquals("'+1+1", CsvWriter.cell("+1+1"));
+        assertEquals("+351 220 000 000", CsvWriter.cell("+351 220 000 000")); // phone numbers stay readable
+        assertEquals("-5", CsvWriter.cell("-5"));
         assertEquals("'@SUM(A1)", CsvWriter.cell("@SUM(A1)"));
         assertEquals("", CsvWriter.cell(null));
         assertEquals("a,\"b,c\"\r\n", CsvWriter.row(List.of("a", "b,c")));
@@ -51,10 +53,10 @@ class BackupTest {
 
     @Test
     void exportReturnsCsvWithHeader() throws Exception {
-        String csv = mvc.perform(get("/api/export/leads.csv").header("X-Api-Token", "test-token"))
+        String csv = mvc.perform(get("/api/export/companies.csv").header("X-Api-Token", "test-token"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertTrue(csv.contains("Name,Category,Address"));
+        assertTrue(csv.contains("Category,Company,Contact"));
     }
 
     // ---- backup / restore ----

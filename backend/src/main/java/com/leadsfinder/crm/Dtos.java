@@ -1,0 +1,88 @@
+package com.leadsfinder.crm;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Map;
+
+/**
+ * Every request/response shape of the API in one place.
+ * Requests carry the validation rules (enforced by the server whatever the UI does);
+ * responses keep database internals out of the API.
+ */
+public final class Dtos {
+
+    private Dtos() { }
+
+    // ---------- categories ----------
+
+    public record CategoryRequest(
+            @NotBlank @Size(max = 60) String name,
+            // Only a few colour names the UI knows, so nothing else can be stored.
+            @NotBlank @Pattern(regexp = "^(indigo|blue|teal|emerald|amber|rose|violet|slate)$") String color) {
+    }
+
+    /** companyCount = all companies in the category; openCount = those not won/lost yet. */
+    public record CategoryResponse(Long id, String name, String color, long companyCount, long openCount) {
+    }
+
+    // ---------- companies ----------
+
+    public record CompanyRequest(
+            @NotNull Long categoryId,
+            @NotBlank @Size(max = 200) String name,
+            @Size(max = 100) String contactName,
+            @Size(max = 40) String phone,
+            @Email @Size(max = 200) String email,
+            // Only http(s) URLs: blocks javascript:, file: and similar schemes.
+            @Size(max = 500) @Pattern(regexp = "^https?://.+", message = "must start with http:// or https://") String website,
+            @Size(max = 300) String opportunity,
+            @Min(0) @Max(100_000_000) Integer value,
+            CompanyStatus status,
+            LocalDate nextFollowUp) {
+    }
+
+    public record CompanyResponse(
+            Long id, Long categoryId, String name, String contactName, String phone, String email, String website,
+            String opportunity, Integer value, CompanyStatus status, LocalDate nextFollowUp,
+            Instant createdAt, Instant updatedAt) {
+
+        public static CompanyResponse from(Company c) {
+            return new CompanyResponse(c.getId(), c.getCategoryId(), c.getName(), c.getContactName(), c.getPhone(),
+                    c.getEmail(), c.getWebsite(), c.getOpportunity(), c.getValue(), c.getStatus(),
+                    c.getNextFollowUp(), c.getCreatedAt(), c.getUpdatedAt());
+        }
+    }
+
+    public record StatusRequest(@NotNull CompanyStatus status) {
+    }
+
+    // ---------- notes ----------
+
+    public record NoteRequest(@NotBlank @Size(max = 2000) String content) {
+    }
+
+    public record NoteResponse(Long id, String content, boolean automatic, Instant createdAt) {
+        public static NoteResponse from(CompanyNote n) {
+            return new NoteResponse(n.getId(), n.getContent(), n.isAutomatic(), n.getCreatedAt());
+        }
+    }
+
+    // ---------- dashboard ----------
+
+    /** A company whose follow-up date has arrived, with its category name for display. */
+    public record DueItem(Long id, String name, Long categoryId, String categoryName, CompanyStatus status,
+                          LocalDate nextFollowUp) {
+    }
+
+    public record DashboardResponse(
+            long totalCompanies, long openCompanies, long openValue, long wonValue,
+            Map<CompanyStatus, Long> byStatus, java.util.List<DueItem> followUpsDue) {
+    }
+}
