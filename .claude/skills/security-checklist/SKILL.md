@@ -4,7 +4,7 @@ description: Security checklist for LeadsFinder changes. Use before opening any 
 ---
 - Backend listens on 127.0.0.1 only; every /api request needs the per-launch token; Host header checked.
 - All inputs validated; DB access parameterized (no string-built SQL).
-- Outbound fetches (website analyzer, providers): block private/loopback/link-local IPs, re-check after redirects,
+- Outbound fetches (any future URL fetch): block private/loopback/link-local IPs, re-check after redirects,
   limit redirects, timeout, max response size, only http/https.
 - No secrets/API keys in code, logs or git; read from env or local untracked config.
 - Frontend: no `dangerouslySetInnerHTML`, no eval; external links open in the OS browser with `rel=noopener`.

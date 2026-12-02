@@ -49,7 +49,7 @@ class BrowserModeTest {
         mvc.perform(get("/").header("Host", "evil.example")).andExpect(status().isForbidden());
         mvc.perform(get("/api/health").header("Host", "evil.example").header("X-Api-Token", "test-token"))
                 .andExpect(status().isForbidden());
-        mvc.perform(get("/").header("Host", "127.0.0.1:8765")).andExpect(status().isOk());
+        mvc.perform(get("/").header("Host", "127.0.0.1:47821")).andExpect(status().isOk());
     }
 
     @Test

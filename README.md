@@ -32,7 +32,7 @@ Opening it again while it runs just re-opens the browser on the running instance
 # 1. backend (terminal 1)
 cd backend && LEADS_API_TOKEN=dev-token ./mvnw spring-boot:run
 # 2. frontend (terminal 2)
-cd frontend && npm install && cp .env.example .env.local && npm run dev    # http://localhost:5173
+cd frontend && npm install && cp .env.example .env.local && npm run dev    # http://localhost:47822
 ```
 Tests: `backend`: `./mvnw test` · `frontend`: `npm test`.
 (On Windows run the frontend tests from a terminal whose drive letter is upper-case, e.g. PowerShell in `C:\...`; see the note in `docs/ARCHITECTURE.md`.)
@@ -40,7 +40,7 @@ Tests: `backend`: `./mvnw test` · `frontend`: `npm test`.
 ## Data
 Use **Dados e cópias** in the app to export a CSV, download a backup or restore one (restores apply on the next start).
 
-More: `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CLAUDE-SETUP.md`.
+More: `docs/ARCHITECTURE.md`, `docs/CLAUDE-SETUP.md`.
 
 ## Workflow
 One branch per feature (`feat/...`, `fix/...`, `chore/...`), merged to `main` through a pull request.
