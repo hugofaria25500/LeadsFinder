@@ -6,6 +6,7 @@ const links = [
   { to: '/leads', label: 'Leads' },
   { to: '/search', label: 'Find leads' },
   { to: '/pipeline', label: 'Pipeline' },
+  { to: '/map', label: 'Map' },
 ]
 
 /** App shell: fixed sidebar on the left, the current page (<Outlet />) on the right. */

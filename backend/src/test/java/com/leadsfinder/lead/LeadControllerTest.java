@@ -161,6 +161,17 @@ class LeadControllerTest {
     }
 
     @Test
+    void mapListsOnlyLeadsWithCoordinates() throws Exception {
+        createLead("{\"name\":\"Pinned\",\"latitude\":41.15,\"longitude\":-8.61}");
+        createLead("{\"name\":\"No coordinates\"}");
+        mvc.perform(authed(get("/api/leads/map")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Pinned"))
+                .andExpect(jsonPath("$[0].latitude").value(41.15));
+    }
+
+    @Test
     void requiresToken() throws Exception {
         mvc.perform(get("/api/leads")).andExpect(status().isUnauthorized());
     }

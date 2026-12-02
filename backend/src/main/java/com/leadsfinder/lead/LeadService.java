@@ -42,6 +42,11 @@ public class LeadService {
     }
 
     @Transactional(readOnly = true)
+    public List<Lead> mapPoints() {
+        return repository.findByLatitudeIsNotNullAndLongitudeIsNotNull(PageRequest.of(0, 2000));
+    }
+
+    @Transactional(readOnly = true)
     public Lead get(Long id) {
         return repository.findById(id).orElseThrow(() -> new NotFoundException("Lead " + id + " not found"));
     }
