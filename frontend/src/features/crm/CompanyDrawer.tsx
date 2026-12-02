@@ -33,19 +33,20 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
     },
   })
 
-  // Fill the form once when the company arrives. Depending on the id only means a background
-  // refetch can never overwrite what you are typing.
+  // Fill the form once, with data fetched AFTER the drawer opened: a cached copy from an earlier visit may be
+  // outdated (e.g. the status was changed in the list). Later background refetches never overwrite what you type.
   const loadedId = existing.data?.id
+  const fresh = existing.isFetchedAfterMount
   useEffect(() => {
     const c = existing.data
-    if (!c) return
+    if (!c || !fresh) return
     reset({
       categoryId: String(c.categoryId), name: c.name, contactName: c.contactName ?? '', phone: formatPhone(c.phone ?? ''),
       email: c.email ?? '', website: c.website ?? '', location: c.location ?? '', notes: c.notes ?? '',
       leadDate: c.leadDate, status: c.status, nextFollowUp: c.nextFollowUp ?? '',
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadedId, reset])
+  }, [loadedId, fresh, reset])
 
   // After any change, refresh everything that shows companies.
   const refresh = () => {
