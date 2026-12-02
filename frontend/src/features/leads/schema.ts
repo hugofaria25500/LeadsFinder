@@ -12,6 +12,7 @@ export const leadFormSchema = z.object({
   // Empty is fine; otherwise it must be an http(s) address.
   website: z.string().max(500).refine((v) => v === '' || /^https?:\/\/.+/.test(v), 'Must start with http:// or https://'),
   status: z.enum(LEAD_STATUSES),
+  nextFollowUp: z.string(), // yyyy-mm-dd from the date input, or empty
 })
 
 export type LeadFormValues = z.infer<typeof leadFormSchema>
@@ -28,5 +29,6 @@ export function toRequestBody(values: LeadFormValues) {
     email: blankToNull(values.email),
     website: blankToNull(values.website),
     status: values.status,
+    nextFollowUp: blankToNull(values.nextFollowUp),
   }
 }

@@ -5,10 +5,11 @@ import { useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { FormField, inputClass } from '../../components/FormField'
 import { createLead, deleteLead, getLead, updateLead } from './api'
+import { LeadActivity } from './LeadActivity'
 import { leadFormSchema, type LeadFormValues } from './schema'
 import { LEAD_STATUSES, STATUS_LABEL } from './types'
 
-const EMPTY: LeadFormValues = { name: '', category: '', address: '', city: '', phone: '', email: '', website: '', status: 'NEW' }
+const EMPTY: LeadFormValues = { name: '', category: '', address: '', city: '', phone: '', email: '', website: '', status: 'NEW', nextFollowUp: '' }
 
 /** One page for both "new lead" (/leads/new) and "edit lead" (/leads/:id). */
 export function LeadFormPage() {
@@ -27,7 +28,7 @@ export function LeadFormPage() {
   useEffect(() => {
     const l = existing.data
     if (l) reset({ name: l.name, category: l.category ?? '', address: l.address ?? '', city: l.city ?? '',
-      phone: l.phone ?? '', email: l.email ?? '', website: l.website ?? '', status: l.status })
+      phone: l.phone ?? '', email: l.email ?? '', website: l.website ?? '', status: l.status, nextFollowUp: l.nextFollowUp ?? '' })
   }, [existing.data, reset])
 
   // After saving or deleting, refresh the cached lists and go back to the table.
@@ -55,7 +56,11 @@ export function LeadFormPage() {
           </select>
         </FormField>
 
-        {save.isError && <p className="text-sm text-red-600">Could not save. Check the fields and try again.</p>}
+        <FormField label="Next follow-up" error={errors.nextFollowUp?.message}>
+          <input type="date" className={inputClass} {...register('nextFollowUp')} />
+        </FormField>
+
+        {save.isError &&<p className="text-sm text-red-600">Could not save. Check the fields and try again.</p>}
 
         <div className="flex gap-3">
           <button type="submit" disabled={save.isPending} className="rounded bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-700 disabled:opacity-50">Save</button>
@@ -66,6 +71,9 @@ export function LeadFormPage() {
           )}
         </div>
       </form>
+
+      {/* Notes and history only make sense once the lead exists */}
+      {leadId && <LeadActivity leadId={leadId} />}
     </section>
   )
 }

@@ -2,6 +2,8 @@ package com.leadsfinder.lead;
 
 import com.leadsfinder.web.PageResponse;
 import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -56,5 +58,33 @@ public class LeadController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.delete(id);
+    }
+
+    /** Kanban: change only the pipeline stage. */
+    @PatchMapping("/{id}/status")
+    public LeadResponse changeStatus(@PathVariable Long id, @Valid @RequestBody StatusRequest request) {
+        return LeadResponse.from(service.changeStatus(id, request.status()));
+    }
+
+    @GetMapping("/{id}/notes")
+    public List<NoteResponse> notes(@PathVariable Long id) {
+        return service.notesOf(id).stream().map(NoteResponse::from).toList();
+    }
+
+    @PostMapping("/{id}/notes")
+    @ResponseStatus(HttpStatus.CREATED)
+    public NoteResponse addNote(@PathVariable Long id, @Valid @RequestBody NoteRequest request) {
+        return NoteResponse.from(service.addNote(id, request.content()));
+    }
+
+    @DeleteMapping("/{id}/notes/{noteId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteNote(@PathVariable Long id, @PathVariable Long noteId) {
+        service.deleteNote(id, noteId);
+    }
+
+    @GetMapping("/{id}/history")
+    public List<StatusChangeResponse> history(@PathVariable Long id) {
+        return service.historyOf(id).stream().map(StatusChangeResponse::from).toList();
     }
 }
