@@ -9,6 +9,7 @@ import { DashboardPage } from './features/dashboard/DashboardPage'
 import { LeadFormPage } from './features/leads/LeadFormPage'
 import { KanbanPage } from './features/leads/KanbanPage'
 import { LeadsPage } from './features/leads/LeadsPage'
+import { SearchPage } from './features/search/SearchPage'
 
 // One shared cache for all server data.
 const queryClient = new QueryClient()
@@ -21,6 +22,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<Layout />}>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/leads" element={<LeadsPage />} />
+            <Route path="/search" element={<SearchPage />} />
             <Route path="/pipeline" element={<KanbanPage />} />
             <Route path="/leads/new" element={<LeadFormPage />} />
             <Route path="/leads/:id" element={<LeadFormPage />} />

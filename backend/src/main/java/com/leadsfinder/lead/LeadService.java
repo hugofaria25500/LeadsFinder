@@ -1,5 +1,6 @@
 package com.leadsfinder.lead;
 
+import com.leadsfinder.search.FoundBusiness;
 import com.leadsfinder.web.NotFoundException;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +59,30 @@ public class LeadService {
         apply(lead, request);
         recordIfChanged(lead, before);
         return lead; // changes are saved automatically at the end of the transaction
+    }
+
+    /** Saves a business found by a provider as a new lead, unless it was imported before. */
+    public boolean importFound(FoundBusiness found) {
+        if (repository.existsBySourceAndExternalId(found.source(), found.externalId())) {
+            return false;
+        }
+        Lead lead = new Lead();
+        lead.setName(found.name());
+        lead.setCategory(found.category());
+        lead.setAddress(found.address());
+        lead.setCity(found.city());
+        lead.setPhone(found.phone());
+        lead.setEmail(found.email());
+        lead.setWebsite(found.website());
+        // OSM data is incomplete: no website tag means "unknown", not "has no website".
+        lead.setWebsiteStatus(found.website() != null ? WebsiteStatus.HAS_SITE : WebsiteStatus.UNKNOWN);
+        lead.setLatitude(found.latitude());
+        lead.setLongitude(found.longitude());
+        lead.setSource(found.source());
+        lead.setExternalId(found.externalId());
+        Lead saved = repository.save(lead);
+        history.save(new StatusChange(saved.getId(), null, saved.getStatus()));
+        return true;
     }
 
     /** Moves a lead to another pipeline stage (kanban drag-and-drop). */

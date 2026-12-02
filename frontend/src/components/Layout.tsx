@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 const links = [
   { to: '/', label: 'Dashboard' },
   { to: '/leads', label: 'Leads' },
+  { to: '/search', label: 'Find leads' },
   { to: '/pipeline', label: 'Pipeline' },
 ]
 
