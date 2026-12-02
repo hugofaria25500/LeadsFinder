@@ -3,13 +3,13 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { inputClass } from '../../components/FormField'
 import { analyzePending, listLeads, type LeadQuery } from './api'
-import { SiteBadge } from './QualityBadge'
+import { ScoreBadge, SiteBadge } from './QualityBadge'
 import { LEAD_STATUSES, STATUS_LABEL, type LeadStatus } from './types'
 
 /** Table of leads with search, status filter, sortable headers and pagination. */
 export function LeadsPage() {
   // All filter state lives in one object; changing it re-runs the query below automatically.
-  const [query, setQuery] = useState<LeadQuery>({ q: '', status: '', page: 0, sort: 'createdAt', desc: true })
+  const [query, setQuery] = useState<LeadQuery>({ q: '', status: '', page: 0, sort: 'opportunityScore', desc: true })
   const queryClient = useQueryClient()
   // Checks the websites of leads that were never analyzed (up to 20 at a time).
   const analyzeAll = useMutation({
@@ -66,6 +66,7 @@ export function LeadsPage() {
             <thead className="bg-slate-100 text-slate-600">
               <tr>
                 <th className="cursor-pointer p-3" onClick={() => sortBy('name')}>Name</th>
+                <th className="cursor-pointer p-3" onClick={() => sortBy('opportunityScore')}>Score</th>
                 <th className="cursor-pointer p-3" onClick={() => sortBy('city')}>City</th>
                 <th className="p-3">Website</th>
                 <th className="cursor-pointer p-3" onClick={() => sortBy('status')}>Status</th>
@@ -78,6 +79,7 @@ export function LeadsPage() {
                   <td className="p-3 font-medium">
                     <Link to={`/leads/${lead.id}`} className="hover:underline">{lead.name}</Link>
                   </td>
+                  <td className="p-3"><ScoreBadge score={lead.opportunityScore} /></td>
                   <td className="p-3">{lead.city ?? '-'}</td>
                   <td className="p-3"><SiteBadge lead={lead} /></td>
                   <td className="p-3">{STATUS_LABEL[lead.status]}</td>
@@ -85,7 +87,7 @@ export function LeadsPage() {
                 </tr>
               ))}
               {data.items.length === 0 && (
-                <tr><td colSpan={5} className="p-6 text-center text-slate-500">No leads yet.</td></tr>
+                <tr><td colSpan={6} className="p-6 text-center text-slate-500">No leads yet.</td></tr>
               )}
             </tbody>
           </table>

@@ -17,3 +17,9 @@ export function SiteBadge({ lead }: { lead: Lead }) {
   const style = lead.websiteStatus === 'NOT_FOUND' ? 'bg-red-100 text-red-800' : 'bg-slate-100 text-slate-600'
   return <span className={`rounded px-2 py-0.5 text-xs font-medium ${style}`}>{WEBSITE_LABEL[lead.websiteStatus]}</span>
 }
+
+/** Opportunity score 0-100: green = hot lead (>= 60), amber = decent (>= 35), grey = low. */
+export function ScoreBadge({ score }: { score: number }) {
+  const style = score >= 60 ? 'bg-green-100 text-green-800' : score >= 35 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+  return <span className={`rounded px-2 py-0.5 text-xs font-semibold ${style}`}>{score}</span>
+}

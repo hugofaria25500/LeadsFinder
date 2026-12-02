@@ -25,6 +25,7 @@ export interface Lead {
   siteQuality: SiteQuality | null
   siteReasons: string[]
   siteCheckedAt: string | null
+  opportunityScore: number
   createdAt: string
   updatedAt: string
 }

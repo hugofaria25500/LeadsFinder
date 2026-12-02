@@ -35,11 +35,12 @@ public class LeadController {
     public PageResponse<LeadResponse> list(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) LeadStatus status,
+            @RequestParam(required = false) Integer minScore,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "createdAt") String sort,
             @RequestParam(defaultValue = "true") boolean desc) {
-        return PageResponse.of(service.search(q, status, page, size, sort, desc), LeadResponse::from);
+        return PageResponse.of(service.search(q, status, minScore, page, size, sort, desc), LeadResponse::from);
     }
 
     @GetMapping("/{id}")
