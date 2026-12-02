@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { apiFetch } from '../../api/client'
 import { FormField, inputClass } from '../../components/FormField'
+import { DataCard } from './DataCard'
 
 export const getSettings = () => apiFetch<{ googleConfigured: boolean }>('/api/settings')
 
@@ -51,6 +52,7 @@ export function SettingsPage() {
           )}
         </div>
       </div>
+      <DataCard />
     </section>
   )
 }

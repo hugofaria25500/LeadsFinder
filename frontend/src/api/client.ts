@@ -47,3 +47,27 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   // 204 No Content has no body to parse.
   return (response.status === 204 ? undefined : await response.json()) as T
 }
+
+/** Downloads a file from the API (needs the token header, so a plain <a href> cannot be used). */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  const { baseUrl, token } = getApiConfig()
+  const response = await fetch(`${baseUrl}${path}`, { headers: { 'X-Api-Token': token } })
+  if (!response.ok) throw new ApiError(response.status, `Download failed (${response.status})`)
+  // Turn the bytes into a temporary link and click it, which makes the app save the file.
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+/** Uploads one file as multipart form data (the browser sets the Content-Type with its boundary). */
+export async function uploadFile<T>(path: string, file: File): Promise<T> {
+  const { baseUrl, token } = getApiConfig()
+  const form = new FormData()
+  form.append('file', file)
+  const response = await fetch(`${baseUrl}${path}`, { method: 'POST', headers: { 'X-Api-Token': token }, body: form })
+  if (!response.ok) throw new ApiError(response.status, `Upload failed (${response.status})`)
+  return (await response.json()) as T
+}
