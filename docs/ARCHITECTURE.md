@@ -47,3 +47,12 @@ shared pieces live in `components/`. Server data is handled with TanStack Query,
 - OpenStreetMap coverage is incomplete: "no website tag" is stored as **unknown**, not "has no site".
 - The installer is not code-signed, so Windows SmartScreen shows a warning on first run.
 - The Google provider could not be tested against the real API during development (needs a key).
+
+## Browser mode (added after Smart App Control blocked the Electron exe)
+`LeadsFinder.bat` starts `javaw.exe -jar backend.jar` with `LEADS_OPEN_BROWSER=true` and `LEADS_STATIC_DIR=<ui folder>`.
+- The backend serves the built UI (`WebConfig.addResourceHandlers`) and opens the browser on `http://127.0.0.1:PORT/#token=SECRET`.
+  The token is in the URL *fragment* (never sent to servers); the UI stores it in `sessionStorage` and clears the address bar.
+- `HostFilter` refuses any request whose Host is not localhost/127.0.0.1 (DNS-rebinding defence) and adds `nosniff` / `X-Frame-Options`.
+- `instance.txt` (port + token, next to the DB) lets a second launch re-open the running instance instead of starting another server on the same DB.
+- `/api/shutdown` exists only in this mode and backs the UI's Quit button.
+- Trade-off: the token file and URL are readable by the same Windows user (same as the Electron command line); other users and web pages cannot use it.

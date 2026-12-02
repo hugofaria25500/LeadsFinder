@@ -8,5 +8,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * A record keeps it immutable and needs no boilerplate.
  */
 @ConfigurationProperties(prefix = "leads")
-public record AppProperties(String apiToken, List<String> allowedOrigins) {
+public record AppProperties(String apiToken, List<String> allowedOrigins, String staticDir, boolean openBrowser) {
 }
