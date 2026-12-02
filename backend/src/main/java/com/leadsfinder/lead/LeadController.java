@@ -1,8 +1,10 @@
 package com.leadsfinder.lead;
 
+import com.leadsfinder.analyzer.AnalysisService;
 import com.leadsfinder.web.PageResponse;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class LeadController {
 
     private final LeadService service;
+    private final AnalysisService analysis;
 
-    public LeadController(LeadService service) {
+    public LeadController(LeadService service, AnalysisService analysis) {
         this.service = service;
+        this.analysis = analysis;
     }
 
     @GetMapping
@@ -64,6 +68,18 @@ public class LeadController {
     @PatchMapping("/{id}/status")
     public LeadResponse changeStatus(@PathVariable Long id, @Valid @RequestBody StatusRequest request) {
         return LeadResponse.from(service.changeStatus(id, request.status()));
+    }
+
+    /** Downloads and scores the lead's website. */
+    @PostMapping("/{id}/analyze")
+    public LeadResponse analyze(@PathVariable Long id) {
+        return LeadResponse.from(analysis.analyze(id));
+    }
+
+    /** Analyzes leads whose website was never checked (max 30 per call). */
+    @PostMapping("/analyze-pending")
+    public Map<String, Integer> analyzePending(@RequestParam(defaultValue = "20") int limit) {
+        return Map.of("analyzed", analysis.analyzePending(limit));
     }
 
     @GetMapping("/{id}/notes")

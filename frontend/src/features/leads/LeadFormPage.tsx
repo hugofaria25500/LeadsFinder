@@ -7,9 +7,10 @@ import { FormField, inputClass } from '../../components/FormField'
 import { createLead, deleteLead, getLead, updateLead } from './api'
 import { LeadActivity } from './LeadActivity'
 import { leadFormSchema, type LeadFormValues } from './schema'
-import { LEAD_STATUSES, STATUS_LABEL } from './types'
+import { SiteAnalysisPanel } from './SiteAnalysisPanel'
+import { LEAD_STATUSES, STATUS_LABEL, WEBSITE_LABEL } from './types'
 
-const EMPTY: LeadFormValues = { name: '', category: '', address: '', city: '', phone: '', email: '', website: '', status: 'NEW', nextFollowUp: '' }
+const EMPTY: LeadFormValues = { name: '', category: '', address: '', city: '', phone: '', email: '', website: '', status: 'NEW', websiteStatus: 'UNKNOWN', nextFollowUp: '' }
 
 /** One page for both "new lead" (/leads/new) and "edit lead" (/leads/:id). */
 export function LeadFormPage() {
@@ -28,7 +29,7 @@ export function LeadFormPage() {
   useEffect(() => {
     const l = existing.data
     if (l) reset({ name: l.name, category: l.category ?? '', address: l.address ?? '', city: l.city ?? '',
-      phone: l.phone ?? '', email: l.email ?? '', website: l.website ?? '', status: l.status, nextFollowUp: l.nextFollowUp ?? '' })
+      phone: l.phone ?? '', email: l.email ?? '', website: l.website ?? '', status: l.status, websiteStatus: l.websiteStatus, nextFollowUp: l.nextFollowUp ?? '' })
   }, [existing.data, reset])
 
   // After saving or deleting, refresh the cached lists and go back to the table.
@@ -50,6 +51,12 @@ export function LeadFormPage() {
         <FormField label="Phone" error={errors.phone?.message}><input className={inputClass} {...register('phone')} /></FormField>
         <FormField label="Email" error={errors.email?.message}><input className={inputClass} {...register('email')} /></FormField>
         <FormField label="Website" error={errors.website?.message}><input className={inputClass} placeholder="https://" {...register('website')} /></FormField>
+        <FormField label="Website status (if no address above)">
+          <select className={inputClass} {...register('websiteStatus')}>
+            <option value="UNKNOWN">{WEBSITE_LABEL.UNKNOWN}</option>
+            <option value="NOT_FOUND">{WEBSITE_LABEL.NOT_FOUND}</option>
+          </select>
+        </FormField>
         <FormField label="Status">
           <select className={inputClass} {...register('status')}>
             {LEAD_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
@@ -73,6 +80,7 @@ export function LeadFormPage() {
       </form>
 
       {/* Notes and history only make sense once the lead exists */}
+      {existing.data && <SiteAnalysisPanel lead={existing.data} />}
       {leadId && <LeadActivity leadId={leadId} />}
     </section>
   )

@@ -40,3 +40,9 @@ export const deleteNote = (id: number, noteId: number) =>
   apiFetch<void>(`/api/leads/${id}/notes/${noteId}`, { method: 'DELETE' })
 
 export const listHistory = (id: number) => apiFetch<StatusChange[]>(`/api/leads/${id}/history`)
+
+/** Downloads and scores the lead's website. */
+export const analyzeLead = (id: number) => apiFetch<Lead>(`/api/leads/${id}/analyze`, { method: 'POST' })
+
+/** Analyzes leads whose website was never checked. */
+export const analyzePending = () => apiFetch<{ analyzed: number }>('/api/leads/analyze-pending?limit=20', { method: 'POST' })

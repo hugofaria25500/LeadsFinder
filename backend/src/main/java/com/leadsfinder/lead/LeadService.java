@@ -1,5 +1,6 @@
 package com.leadsfinder.lead;
 
+import com.leadsfinder.analyzer.SiteReport;
 import com.leadsfinder.search.FoundBusiness;
 import com.leadsfinder.web.NotFoundException;
 import java.util.ArrayList;
@@ -83,6 +84,18 @@ public class LeadService {
         Lead saved = repository.save(lead);
         history.save(new StatusChange(saved.getId(), null, saved.getStatus()));
         return true;
+    }
+
+    /** Stores the result of a website analysis on the lead. */
+    public Lead saveAnalysis(Long id, SiteReport report) {
+        Lead lead = get(id);
+        lead.setSiteScore(report.score());
+        lead.setSiteQuality(report.quality());
+        lead.setSiteReasons(String.join("\n", report.reasons()));
+        lead.setSiteCheckedAt(java.time.Instant.now());
+        // An address that does not work is still the address the business gave, so keep its status as is.
+        if (report.quality() != SiteQuality.UNREACHABLE) lead.setWebsiteStatus(WebsiteStatus.HAS_SITE);
+        return lead;
     }
 
     /** Moves a lead to another pipeline stage (kanban drag-and-drop). */

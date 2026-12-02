@@ -52,6 +52,19 @@ public class Lead {
     @Column(name = "next_follow_up")
     private LocalDate nextFollowUp;
 
+    @Column(name = "site_score")
+    private Integer siteScore;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "site_quality")
+    private SiteQuality siteQuality;
+
+    @Column(name = "site_reasons")
+    private String siteReasons; // one reason per line
+
+    @Column(name = "site_checked_at")
+    private Instant siteCheckedAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -100,6 +113,14 @@ public class Lead {
     public void setStatus(LeadStatus status) { this.status = status; }
     public LocalDate getNextFollowUp() { return nextFollowUp; }
     public void setNextFollowUp(LocalDate nextFollowUp) { this.nextFollowUp = nextFollowUp; }
+    public Integer getSiteScore() { return siteScore; }
+    public void setSiteScore(Integer siteScore) { this.siteScore = siteScore; }
+    public SiteQuality getSiteQuality() { return siteQuality; }
+    public void setSiteQuality(SiteQuality siteQuality) { this.siteQuality = siteQuality; }
+    public String getSiteReasons() { return siteReasons; }
+    public void setSiteReasons(String siteReasons) { this.siteReasons = siteReasons; }
+    public Instant getSiteCheckedAt() { return siteCheckedAt; }
+    public void setSiteCheckedAt(Instant siteCheckedAt) { this.siteCheckedAt = siteCheckedAt; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

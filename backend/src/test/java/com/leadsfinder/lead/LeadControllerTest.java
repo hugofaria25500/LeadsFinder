@@ -131,6 +131,19 @@ class LeadControllerTest {
     }
 
     @Test
+    void analyzeRefusesPrivateAddressesAndNeedsAWebsite() throws Exception {
+        // a website pointing at the local machine must NOT be fetched (SSRF); it is reported as unreachable
+        long evil = createLead("{\"name\":\"Evil\",\"website\":\"http://127.0.0.1:8765/api/leads\"}");
+        mvc.perform(authed(post("/api/leads/" + evil + "/analyze")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.siteQuality").value("UNREACHABLE"))
+                .andExpect(jsonPath("$.siteScore").value(0));
+
+        long noSite = createLead("{\"name\":\"No site\"}");
+        mvc.perform(authed(post("/api/leads/" + noSite + "/analyze"))).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void requiresToken() throws Exception {
         mvc.perform(get("/api/leads")).andExpect(status().isUnauthorized());
     }
