@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button, Drawer, Field, fieldClass } from '../../components/ui'
 import { addNote, deleteCompany, deleteNote, getCompany, listCategories, listNotes, saveCompany } from './api'
-import { formatDateTime, todayIso } from './format'
+import { formatDateTime, formatPhone, todayIso } from './format'
 import { companyFormSchema, type CompanyFormInput, type CompanyFormValues } from './schema'
 import { STATUSES, STATUS_LABEL, describeNote } from './types'
 import { Icon, type IconName } from '../../components/icons'
@@ -25,7 +25,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
   const categories = useQuery({ queryKey: ['categories'], queryFn: listCategories })
   const existing = useQuery({ queryKey: ['company', companyId], queryFn: () => getCompany(companyId!), enabled: companyId !== null })
 
-  const { register, handleSubmit, reset, formState: { errors, submitCount } } = useForm<CompanyFormInput, unknown, CompanyFormValues>({
+  const { register, handleSubmit, reset, setValue, formState: { errors, submitCount } } = useForm<CompanyFormInput, unknown, CompanyFormValues>({
     resolver: zodResolver(companyFormSchema),
     defaultValues: {
       categoryId: String(categoryId), name: '', contactName: '', phone: '', email: '', website: '', location: '',
@@ -40,7 +40,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
     const c = existing.data
     if (!c) return
     reset({
-      categoryId: String(c.categoryId), name: c.name, contactName: c.contactName ?? '', phone: c.phone ?? '',
+      categoryId: String(c.categoryId), name: c.name, contactName: c.contactName ?? '', phone: formatPhone(c.phone ?? ''),
       email: c.email ?? '', website: c.website ?? '', location: c.location ?? '', notes: c.notes ?? '',
       leadDate: c.leadDate, status: c.status, nextFollowUp: c.nextFollowUp ?? '',
     })
@@ -89,7 +89,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
               <input className={fieldClass} {...register('contactName')} />
             </Field>
             <Field label="Telefone" error={errors.phone?.message}>
-              <input inputMode="tel" className={fieldClass} placeholder="912 345 678" {...register('phone')} />
+              <input inputMode="tel" className={fieldClass} placeholder="912 345 678" {...register('phone', { onChange: (e) => setValue('phone', formatPhone(e.target.value)) })} />
             </Field>
             <Field label="Email" error={errors.email?.message}>
               <input inputMode="email" className={fieldClass} placeholder="nome@empresa.pt" {...register('email')} />
