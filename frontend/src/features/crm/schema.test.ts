@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { companyFormSchema, normalizeWebsite, toRequestBody } from './schema'
 
 const valid = {
-  categoryId: '1', name: 'Clinica Sol', contactName: '', phone: '912345678', email: '', website: '',
+  categoryId: '1', name: 'Clinica Sol', contactName: '', phone: '912345678', email: '', website: '', location: '',
   notes: '', leadDate: '2026-01-15', status: 'NEW', nextFollowUp: '',
 }
 

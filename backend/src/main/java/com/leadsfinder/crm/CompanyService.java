@@ -124,6 +124,7 @@ public class CompanyService {
                         cb.like(cb.lower(root.get("phone")), pattern, '\\'),
                         cb.like(cb.lower(root.get("email")), pattern, '\\'),
                         cb.like(cb.lower(root.get("website")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("location")), pattern, '\\'),
                         cb.like(cb.lower(root.get("notes")), pattern, '\\')));
             }
             if (status != null) {
@@ -158,6 +159,7 @@ public class CompanyService {
         company.setPhone(blankToNull(r.phone()));
         company.setEmail(blankToNull(r.email()));
         company.setWebsite(blankToNull(r.website()));
+        company.setLocation(blankToNull(r.location()));
         company.setNotes(blankToNull(r.notes()));
         company.setLeadDate(r.leadDate());
         company.setNextFollowUp(r.nextFollowUp()); // null clears the follow-up

@@ -33,6 +33,7 @@ public class Company {
     private String phone;
     private String email;
     private String website;
+    private String location;      // free text, e.g. "Porto"
     @Column(length = 2000)
     private String notes;         // free-form notes about the lead
 
@@ -77,6 +78,8 @@ public class Company {
     public void setEmail(String email) { this.email = email; }
     public String getWebsite() { return website; }
     public void setWebsite(String website) { this.website = website; }
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
     public LocalDate getLeadDate() { return leadDate; }

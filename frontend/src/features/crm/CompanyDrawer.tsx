@@ -28,7 +28,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
   const { register, handleSubmit, reset, formState: { errors, submitCount } } = useForm<CompanyFormInput, unknown, CompanyFormValues>({
     resolver: zodResolver(companyFormSchema),
     defaultValues: {
-      categoryId: String(categoryId), name: '', contactName: '', phone: '', email: '', website: '',
+      categoryId: String(categoryId), name: '', contactName: '', phone: '', email: '', website: '', location: '',
       notes: '', leadDate: todayIso(), status: 'NEW', nextFollowUp: '', // new leads start dated today
     },
   })
@@ -41,7 +41,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
     if (!c) return
     reset({
       categoryId: String(c.categoryId), name: c.name, contactName: c.contactName ?? '', phone: c.phone ?? '',
-      email: c.email ?? '', website: c.website ?? '', notes: c.notes ?? '',
+      email: c.email ?? '', website: c.website ?? '', location: c.location ?? '', notes: c.notes ?? '',
       leadDate: c.leadDate, status: c.status, nextFollowUp: c.nextFollowUp ?? '',
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,6 +98,9 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
               <input className={fieldClass} placeholder="exemplo.pt" {...register('website')} />
             </Field>
           </div>
+          <Field label="Localização" error={errors.location?.message}>
+            <input className={fieldClass} placeholder="Ex: Porto, Rua de Santa Catarina 10" {...register('location')} />
+          </Field>
         </Section>
 
         <Section icon="calendar" title="Acompanhamento">

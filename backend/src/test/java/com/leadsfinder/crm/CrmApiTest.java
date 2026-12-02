@@ -100,12 +100,13 @@ class CrmApiTest {
     @Test
     void companyCrudAndValidation() throws Exception {
         long cat = newCategory("Clinics");
-        long id = newCompany(cat, "\"name\":\"  Clinica Sol \",\"notes\":\"New website\",\"website\":\"https://sol.pt\"");
+        long id = newCompany(cat, "\"name\":\"  Clinica Sol \",\"notes\":\"New website\",\"location\":\"Porto\",\"website\":\"https://sol.pt\"");
 
         mvc.perform(authed(get("/api/companies/" + id)))
                 .andExpect(jsonPath("$.name").value("Clinica Sol")) // trimmed
                 .andExpect(jsonPath("$.status").value("NEW"))
                 .andExpect(jsonPath("$.notes").value("New website"))
+                .andExpect(jsonPath("$.location").value("Porto"))
                 .andExpect(jsonPath("$.leadDate").value("2026-01-15"));
 
         mvc.perform(json(put("/api/companies/" + id), "{\"categoryId\":" + cat + ",\"name\":\"Clinica Lua\",\"email\":\"a@b.pt\",\"leadDate\":\"2026-02-01\"}"))

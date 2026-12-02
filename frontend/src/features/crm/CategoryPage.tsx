@@ -98,7 +98,7 @@ export function CategoryPage() {
       <Card className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-3 p-4">
         <div className="relative min-w-[16rem] flex-1">
           <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input className={`${fieldClass} pl-10`} placeholder="Pesquisar empresa, contacto, telefone, email..." value={search}
+          <input className={`${fieldClass} pl-10`} placeholder="Pesquisar empresa, contacto, telefone, localização..." value={search}
             aria-label="Pesquisar" onChange={(e) => setSearch(e.target.value)} />
         </div>
         <label className="text-xs text-slate-500">
@@ -148,7 +148,7 @@ export function CategoryPage() {
       {(all.length > 0 || filtering) && (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[60rem] text-left text-sm">
+            <table className="w-full min-w-[66rem] text-left text-sm">
               <thead className="border-b border-white/5 bg-slate-50/60 text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-4 py-3.5 font-medium">Empresa</th>
@@ -156,6 +156,7 @@ export function CategoryPage() {
                   <th className="px-3 py-3.5 font-medium">Telefone</th>
                   <th className="px-3 py-3.5 font-medium">Email</th>
                   <th className="px-3 py-3.5 font-medium">Website</th>
+                  <th className="px-3 py-3.5 font-medium">Localização</th>
                   <th className="px-3 py-3.5 font-medium">Data</th>
                   <th className="px-3 py-3.5 font-medium">Estado</th>
                   <th className="px-3 py-3.5 font-medium">Próx. contacto</th>
@@ -167,7 +168,7 @@ export function CategoryPage() {
                     onStatus={(status) => move.mutate({ id: c.id, status })} />
                 ))}
                 {visible.length === 0 && (
-                  <tr><td colSpan={8} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
+                  <tr><td colSpan={9} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
                 )}
               </tbody>
             </table>
@@ -225,6 +226,7 @@ function Row({ lead: c, color, onOpen, onStatus }: { lead: Company; color: Color
           ? <a href={c.website} target="_blank" rel="noopener noreferrer" onClick={stop} className={linkClass}>{shortUrl(c.website)}</a>
           : dash}
       </td>
+      <td className="px-3 py-3 text-slate-600"><span className="block max-w-[10rem] truncate">{c.location ?? dash}</span></td>
       <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatDate(c.leadDate)}</td>
       <td className="px-3 py-3"><StatusSelect value={c.status} onChange={onStatus} /></td>
       <td className={`whitespace-nowrap px-3 py-3 ${isOverdue(c.nextFollowUp) ? 'font-medium text-rose-500' : 'text-slate-600'}`}>
