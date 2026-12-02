@@ -18,7 +18,7 @@ export function CategoryDialog({ existing, onClose }: { existing?: Category; onC
     onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ['categories'] })
       onClose()
-      if (!existing) navigate(ROUTES.category(saved.id)) // jump straight into the new category
+      if (!existing) navigate(ROUTES.category(saved)) // jump straight into the new category
     },
   })
 
