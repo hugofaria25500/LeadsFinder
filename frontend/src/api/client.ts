@@ -13,7 +13,7 @@ export function getApiConfig(): ApiConfig {
   if (import.meta.env.DEV) {
     // Vite dev server: connection info comes from .env.local
     return {
-      baseUrl: import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8765',
+      baseUrl: import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:47821',
       token: import.meta.env.VITE_API_TOKEN ?? '',
     }
   }

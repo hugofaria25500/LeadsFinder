@@ -17,8 +17,10 @@ const csp = [
 ].join('; ')
 
 export default defineConfig({
-  // `base: './'` makes asset paths relative so Electron can load the build from app://.
+  // `base: './'` makes asset paths relative, so the backend can serve the build from any folder.
   base: './',
+  // Fixed, uncommon dev port (must match allowed-origins in application.yml).
+  server: { port: 47822, strictPort: true },
   plugins: [
     react(),
     tailwindcss(),

@@ -56,7 +56,7 @@ public class WebConfig implements WebMvcConfigurer {
         return registration;
     }
 
-    /** Browser mode: serve the built React UI from a folder, so no Electron is needed. */
+    /** Browser mode: serve the built React UI from a folder. */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         if (props.staticDir() == null || props.staticDir().isBlank()) return;

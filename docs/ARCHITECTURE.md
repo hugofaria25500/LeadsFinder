@@ -2,8 +2,8 @@
 
 ```
 LeadsFinder.bat ──▶ javaw.exe -jar backend.jar ──▶ SQLite file (%APPDATA%\LeadsFinder)
-                          │  serves the React UI and the API on http://127.0.0.1:8765
-                          └──▶ opens your default browser on  http://127.0.0.1:8765/#token=SECRET
+                          │  serves the React UI and the API on http://127.0.0.1:47821
+                          └──▶ opens your default browser on  http://127.0.0.1:47821/#token=SECRET
 ```
 
 There is no Electron: Windows Smart App Control blocks unsigned `.exe` files, but allows the signed Java runtime.

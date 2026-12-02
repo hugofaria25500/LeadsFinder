@@ -1,8 +1,8 @@
 # LeadsFinder – instructions for Claude
 
 ## Project
-Simple local CRM (category > company, the company is the opportunity). React/TS/Tailwind UI served by a Spring Boot + SQLite backend; runs in the browser, started by LeadsFinder.bat (no Electron).
-Plan: `docs/PLAN.md`, design: `docs/ARCHITECTURE.md`. Why each agent/skill exists: `docs/CLAUDE-SETUP.md`.
+Simple local CRM (category > company, the company is the opportunity). React/TS/Tailwind UI served by a Spring Boot + SQLite backend; runs in the browser, started by LeadsFinder.bat.
+Design: `docs/ARCHITECTURE.md`. Why each agent/skill exists: `docs/CLAUDE-SETUP.md`.
 
 ## Rules
 - Code, comments and docs in **English**. User chat and the app UI text in Portuguese (PT).

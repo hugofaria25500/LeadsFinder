@@ -1,5 +1,5 @@
 @echo off
-rem Starts everything for development: backend (port 8765) + frontend (port 5173), then opens the browser.
+rem Starts everything for development: backend (port 47821) + frontend (port 47822), then opens the browser.
 rem Close the two black windows to stop the servers.
 cd /d "%~dp0"
 
@@ -22,4 +22,4 @@ start "LeadsFinder frontend" cmd /k "cd /d %~dp0frontend && npm run dev"
 
 echo Waiting for the servers to start...
 timeout /t 20 /nobreak >nul
-start "" http://localhost:5173
+start "" http://localhost:47822
