@@ -1,0 +1,101 @@
+package com.leadsfinder.lead;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+@SpringBootTest(properties = {"LEADS_API_TOKEN=test-token", "LEADS_DB_PATH=target/test-leads.db"})
+@AutoConfigureMockMvc
+class LeadControllerTest {
+
+    @Autowired MockMvc mvc;
+    @Autowired LeadRepository repository;
+
+    @BeforeEach
+    void clean() {
+        repository.deleteAll(); // every test starts with an empty table
+    }
+
+    /** Adds the token header and JSON body to a request. */
+    private MockHttpServletRequestBuilder withJson(MockHttpServletRequestBuilder b, String json) {
+        return b.header("X-Api-Token", "test-token").contentType(MediaType.APPLICATION_JSON).content(json);
+    }
+
+    private MockHttpServletRequestBuilder authed(MockHttpServletRequestBuilder b) {
+        return b.header("X-Api-Token", "test-token");
+    }
+
+    private long createLead(String json) throws Exception {
+        String body = mvc.perform(withJson(post("/api/leads"), json))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return Long.parseLong(body.replaceAll(".*\"id\":(\\d+).*", "$1"));
+    }
+
+    @Test
+    void createReadUpdateDelete() throws Exception {
+        long id = createLead("{\"name\":\"  Clinica Sol \",\"city\":\"Porto\",\"website\":\"https://sol.pt\"}");
+
+        mvc.perform(authed(get("/api/leads/" + id)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Clinica Sol")) // trimmed
+                .andExpect(jsonPath("$.websiteStatus").value("HAS_SITE"))
+                .andExpect(jsonPath("$.status").value("NEW"));
+
+        mvc.perform(withJson(put("/api/leads/" + id), "{\"name\":\"Clinica Lua\",\"status\":\"CONTACTED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Clinica Lua"))
+                .andExpect(jsonPath("$.status").value("CONTACTED"));
+
+        mvc.perform(authed(delete("/api/leads/" + id))).andExpect(status().isNoContent());
+        mvc.perform(authed(get("/api/leads/" + id))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void invalidInputIsRejectedWith400() throws Exception {
+        mvc.perform(withJson(post("/api/leads"), "{\"name\":\"\"}")).andExpect(status().isBadRequest());
+        // javascript: URLs must be refused
+        mvc.perform(withJson(post("/api/leads"), "{\"name\":\"X\",\"website\":\"javascript:alert(1)\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(withJson(post("/api/leads"), "{\"name\":\"X\",\"latitude\":500}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void listFiltersByTextAndStatus() throws Exception {
+        createLead("{\"name\":\"Clinica Dentaria Sol\",\"city\":\"Porto\"}");
+        createLead("{\"name\":\"Fisio Mar\",\"city\":\"Lisboa\",\"status\":\"WON\"}");
+
+        mvc.perform(authed(get("/api/leads?q=porto")))
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].name").value("Clinica Dentaria Sol"));
+        mvc.perform(authed(get("/api/leads?status=WON")))
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].name").value("Fisio Mar"));
+        // "%" is treated literally, not as a wildcard
+        mvc.perform(authed(get("/api/leads?q=%25"))).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void unknownSortFieldFallsBackToDefault() throws Exception {
+        createLead("{\"name\":\"A\"}");
+        mvc.perform(authed(get("/api/leads?sort=password"))).andExpect(status().isOk());
+    }
+
+    @Test
+    void requiresToken() throws Exception {
+        mvc.perform(get("/api/leads")).andExpect(status().isUnauthorized());
+    }
+}

@@ -6,6 +6,8 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { Layout } from './components/Layout'
 import { DashboardPage } from './features/dashboard/DashboardPage'
+import { LeadFormPage } from './features/leads/LeadFormPage'
+import { LeadsPage } from './features/leads/LeadsPage'
 
 // One shared cache for all server data.
 const queryClient = new QueryClient()
@@ -17,6 +19,9 @@ createRoot(document.getElementById('root')!).render(
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/leads" element={<LeadsPage />} />
+            <Route path="/leads/new" element={<LeadFormPage />} />
+            <Route path="/leads/:id" element={<LeadFormPage />} />
           </Route>
         </Routes>
       </HashRouter>
