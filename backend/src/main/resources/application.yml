@@ -3,11 +3,15 @@ spring:
     name: leadsfinder
   datasource:
     # SQLite lives in a single local file; the path can be overridden by the Electron shell.
-    url: jdbc:sqlite:${LEADS_DB_PATH:./data/leadsfinder.db}
+    url: jdbc:sqlite:${leads.db-path}
     driver-class-name: org.sqlite.JDBC
     hikari:
       # SQLite allows one writer at a time, so a single connection avoids "database is locked".
       maximum-pool-size: 1
+  servlet:
+    multipart:
+      max-file-size: 500MB         # uploaded backups
+      max-request-size: 500MB
   jpa:
     open-in-view: false            # no lazy loading in controllers; keeps data access in services
     hibernate:
@@ -24,6 +28,7 @@ server:
     include-message: never
 
 leads:
+  db-path: ${LEADS_DB_PATH:./data/leadsfinder.db}
   # Secret shared with the Electron shell. If empty, a random one is generated and logged (dev only).
   api-token: ${LEADS_API_TOKEN:}
   # Origins allowed to call the API from a browser context (Vite dev server).
