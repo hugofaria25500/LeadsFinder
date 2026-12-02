@@ -9,7 +9,11 @@ const { getFreePort, resolveInside, waitForBackend } = require('./lib')
 const isDev = process.argv.includes('--dev') // dev = UI served by the Vite dev server
 const DEV_URL = 'http://localhost:5173'
 const APP_ORIGIN = 'app://leadsfinder' // origin used for the built UI (see protocol below)
-const FRONTEND_DIST = path.join(__dirname, '..', '..', 'frontend', 'dist')
+// Installed app: files live in the "resources" folder next to the exe (see "extraResources" in package.json).
+// Development: files come straight from the repository folders.
+const FRONTEND_DIST = app.isPackaged
+  ? path.join(process.resourcesPath, 'frontend')
+  : path.join(__dirname, '..', '..', 'frontend', 'dist')
 
 let backend = null // the child process running the Java backend
 
@@ -22,10 +26,16 @@ protocol.registerSchemesAsPrivileged([
 async function startBackend() {
   const port = await getFreePort()
   const token = crypto.randomBytes(32).toString('hex') // new secret on every launch
-  const jar = path.join(__dirname, '..', '..', 'backend', 'target', 'backend-0.0.1-SNAPSHOT.jar')
-  const java = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin', 'java') : 'java'
+  const jar = app.isPackaged
+    ? path.join(process.resourcesPath, 'backend', 'backend.jar')
+    : path.join(__dirname, '..', '..', 'backend', 'target', 'backend-0.0.1-SNAPSHOT.jar')
+  // Installed app: use the Java runtime bundled with it, so the user needs no Java installed.
+  const java = app.isPackaged
+    ? path.join(process.resourcesPath, 'jre', 'bin', 'java.exe')
+    : process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin', 'java') : 'java'
 
-  backend = spawn(java, ['-jar', jar], {
+  backend = spawn(java, ['-Xmx512m', '--enable-native-access=ALL-UNNAMED', '-jar', jar], {
+    windowsHide: true, // no console window next to the app
     env: {
       ...process.env,
       LEADS_PORT: String(port),

@@ -37,3 +37,17 @@ The backend needs `java` on PATH (or `JAVA_HOME` set).
 
 ## Tests
 `backend`: `./mvnw test` · `frontend`: `npm test` · `desktop`: `npm test`
+
+## Build the Windows installer
+```bash
+cd desktop && npm install && npm run dist
+```
+`npm run bundle` (called by `dist`) builds the backend jar and the UI, and creates a small bundled Java runtime with
+`jlink`, so end users do not need Java. The installer is written to `desktop/release/`.
+It is **not code-signed**, so Windows SmartScreen will warn on first run ("More info" -> "Run anyway").
+
+## Where is my data?
+In the per-user app data folder (Windows: `%APPDATA%\leadsfinder-desktop\leadsfinder.db`). Use **Settings -> Your data**
+to export a CSV, download a backup or restore one (restores apply the next time the app starts).
+
+More: `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CLAUDE-SETUP.md`.
