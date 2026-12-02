@@ -17,6 +17,8 @@ fs.mkdirSync(out, { recursive: true })
 fs.cpSync(path.join(build, 'jre'), path.join(out, 'jre'), { recursive: true })
 fs.copyFileSync(path.join(build, 'backend.jar'), path.join(out, 'backend.jar'))
 fs.cpSync(path.join(packaging, '..', 'frontend', 'dist'), path.join(out, 'frontend'), { recursive: true })
+// App icon, used by the desktop shortcut.
+fs.copyFileSync(path.join(packaging, 'assets', 'icon.ico'), path.join(out, 'LeadsFinder.ico'))
 
 // Double-click launcher. "start" + javaw (no console window) lets this script end right away.
 // LEADS_OPEN_BROWSER makes the backend open the browser; running it twice just re-opens the existing one.
@@ -36,7 +38,7 @@ fs.writeFileSync(path.join(out, 'LeadsFinder.bat'), launcher)
 // Optional helper that puts a shortcut on the desktop.
 const shortcut = [
   '@echo off',
-  'powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath(\'Desktop\')+\'\\LeadsFinder.lnk\'); $s.TargetPath=\'%~dp0LeadsFinder.bat\'; $s.WorkingDirectory=\'%~dp0\'; $s.WindowStyle=7; $s.Save()"',
+  'powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath(\'Desktop\')+\'\\LeadsFinder.lnk\'); $s.TargetPath=\'%~dp0LeadsFinder.bat\'; $s.WorkingDirectory=\'%~dp0\'; $s.WindowStyle=7; $s.IconLocation='%~dp0LeadsFinder.ico'; $s.Save()"',
   'echo Shortcut created on your desktop.',
   'pause',
   '',

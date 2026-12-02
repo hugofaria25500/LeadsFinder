@@ -35,7 +35,8 @@ export function Layout() {
     <div className="flex h-screen">
       <nav className="flex w-64 shrink-0 flex-col border-r border-white/5 bg-surface/95 px-3 py-5">
         <div className="mb-7 flex items-center gap-3 px-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 text-sm font-bold text-white shadow-lg shadow-indigo-900/50">L</span>
+          {/* Same image as the browser tab icon (public/favicon.svg) */}
+          <img src="./favicon.svg" alt="" className="h-9 w-9 rounded-xl shadow-lg shadow-indigo-900/50" />
           <span className="text-lg font-semibold tracking-tight">LeadsFinder</span>
         </div>
 
