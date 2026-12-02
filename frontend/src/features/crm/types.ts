@@ -16,15 +16,17 @@ export const STATUS_LABEL: Record<Status, string> = {
 }
 
 // Full class names (not built dynamically) so Tailwind can see and generate them.
+// Badge = the same solid colour as the status dot (STATUS_DOT, defined below) with dark text.
+// Full class names (not built dynamically) so Tailwind can see and generate them.
 export const STATUS_STYLE: Record<Status, string> = {
-  NEW: 'bg-slate-100 text-slate-700',
-  CONTACTED: 'bg-blue-50 text-blue-700',
-  NO_ANSWER: 'bg-orange-50 text-orange-700',
-  MEETING: 'bg-violet-50 text-violet-700',
-  PROPOSAL: 'bg-amber-50 text-amber-700',
-  NEGOTIATION: 'bg-teal-50 text-teal-700',
-  WON: 'bg-emerald-50 text-emerald-700',
-  LOST: 'bg-rose-50 text-rose-700',
+  NEW: 'bg-slate-400 text-slate-50',
+  CONTACTED: 'bg-blue-400 text-slate-50',
+  NO_ANSWER: 'bg-orange-400 text-slate-50',
+  MEETING: 'bg-violet-400 text-slate-50',
+  PROPOSAL: 'bg-amber-400 text-slate-50',
+  NEGOTIATION: 'bg-teal-400 text-slate-50',
+  WON: 'bg-emerald-400 text-slate-50',
+  LOST: 'bg-rose-400 text-slate-50',
 }
 
 // Solid colour of each status (dots and the pipeline bar on the home page).
