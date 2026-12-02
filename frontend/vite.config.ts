@@ -10,7 +10,7 @@ const csp = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'", // React may set inline styles
-  "img-src 'self' data: https://tile.openstreetmap.org", // map tiles
+  "img-src 'self' data:",
   "connect-src 'self' http://127.0.0.1:*",
   "object-src 'none'",
   "base-uri 'none'",

@@ -1,63 +1,46 @@
 # LeadsFinder
 
-Desktop CRM that finds local businesses (e.g. clinics), checks whether they have a website and
-how good it is, and ranks them as sales opportunities for web/app services. Data stays local.
+A simple CRM to track companies you want to sell websites/apps to. You create **categories** (e.g. "Dental clinics"),
+add **companies** to them, and follow each opportunity from *New* to *Won/Lost* with notes, value and follow-up dates.
+Everything runs in your browser and the data stays on your computer (no cloud).
 
 ## Stack
-- **Desktop:** Electron
+- **Backend:** Java 25 + Spring Boot 4, SQLite (one local file), Flyway migrations
 - **Frontend:** React + TypeScript + Tailwind (Vite)
-- **Backend:** Java 25 + Spring Boot, SQLite (local file)
+- **Packaging:** a portable folder with its own Java runtime; `LeadsFinder.bat` starts it and opens your browser
 
 ## Layout
 | Folder | Purpose |
 |---|---|
-| `backend/` | Spring Boot API, bound to 127.0.0.1 only |
+| `backend/` | Spring Boot API (127.0.0.1 only, token protected) that also serves the UI |
 | `frontend/` | React UI |
-| `desktop/` | Electron shell that starts the backend and opens the window |
+| `packaging/` | Scripts that build the portable folder / zip |
 | `docs/` | Plan, architecture, Claude setup rationale |
 | `.claude/` | Agents and skills used by Claude Code |
 
-## Requirements
-JDK 25, Node 20+. See `docs/PLAN.md` for the roadmap.
-
-## Workflow
-One branch per feature (`feat/...`, `chore/...`), merged to `main` through a pull request.
-
-## Run (development)
+## Use it (portable package)
 ```bash
-# 1. Build the backend JAR (uses the Maven wrapper, no Maven install needed)
-cd backend && ./mvnw package -DskipTests
-# 2. Build the UI
-cd ../frontend && npm install && npm run build
-# 3. Start the desktop app (it launches the backend by itself)
-cd ../desktop && npm install && npm start
+cd packaging && npm run portable      # needs JDK 25 and Node on the build machine
 ```
-For hot reload of the UI: run `npm run dev` in `frontend/`, then `npm run dev` in `desktop/`.
-The backend needs `java` on PATH (or `JAVA_HOME` set).
+This creates `packaging/release/LeadsFinder/` (and a `.zip`). Copy the folder anywhere and double-click **`LeadsFinder.bat`**:
+your browser opens with the app. Click **Sair** (bottom of the left menu) to stop it.
+Run `Create Desktop Shortcut.bat` once for a desktop icon. Data and log live in `%APPDATA%\LeadsFinder\`.
+Opening it again while it runs just re-opens the browser on the running instance.
 
-## Tests
-`backend`: `./mvnw test` · `frontend`: `npm test` · `desktop`: `npm test`
-
-## Build the Windows installer
+## Develop
 ```bash
-cd desktop && npm install && npm run dist
+# 1. backend (terminal 1)
+cd backend && LEADS_API_TOKEN=dev-token ./mvnw spring-boot:run
+# 2. frontend (terminal 2)
+cd frontend && npm install && cp .env.example .env.local && npm run dev    # http://localhost:5173
 ```
-`npm run bundle` (called by `dist`) builds the backend jar and the UI, and creates a small bundled Java runtime with
-`jlink`, so end users do not need Java. The installer is written to `desktop/release/`.
-It is **not code-signed**, so Windows SmartScreen will warn on first run ("More info" -> "Run anyway").
+Tests: `backend`: `./mvnw test` · `frontend`: `npm test`.
+(On Windows run the frontend tests from a terminal whose drive letter is upper-case, e.g. PowerShell in `C:\...`; see the note in `docs/ARCHITECTURE.md`.)
 
-## Where is my data?
-In the per-user app data folder (Windows: `%APPDATA%\leadsfinder-desktop\leadsfinder.db`). Use **Settings -> Your data**
-to export a CSV, download a backup or restore one (restores apply the next time the app starts).
+## Data
+Use **Dados e cópias** in the app to export a CSV, download a backup or restore one (restores apply on the next start).
 
 More: `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CLAUDE-SETUP.md`.
 
-## Browser mode (no Electron, no installer)
-Windows Smart App Control blocks unsigned `.exe` files such as Electron. Browser mode avoids them: the backend runs on the
-bundled (signed) Java, serves the UI itself and opens your default browser.
-```bash
-cd desktop && npm install && npm run portable
-```
-This creates `desktop/release/LeadsFinder/` (and `LeadsFinder-portable.zip`). Copy the folder anywhere and double-click
-`LeadsFinder.bat`. Use **Quit LeadsFinder** in the app to stop it. Data and log: `%APPDATA%\LeadsFinder\`.
-Starting it again while it runs just re-opens the browser on the running instance.
+## Workflow
+One branch per feature (`feat/...`, `fix/...`, `chore/...`), merged to `main` through a pull request.

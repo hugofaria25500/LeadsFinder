@@ -26,7 +26,7 @@ A skill is a reusable recipe loaded when its description matches the task.
 | `new-feature-branch` | Encodes the workflow: branch per feature -> review -> PR -> next step |
 | `add-endpoint` | Same backend recipe every time (migration -> entity -> DTO -> service -> controller -> tests) |
 | `add-react-feature` | Same frontend recipe every time (feature folder, Query hooks, Zod) |
-| `security-checklist` | One checklist shared by me and `security-reviewer`, tailored to this app (SSRF, Electron, token) |
+| `security-checklist` | One checklist shared by me and `security-reviewer`, tailored to this app (SSRF, token, Host check) |
 
 ## Maintenance
 When a rule keeps being repeated in chat, move it into `CLAUDE.md` or a skill and add a line here explaining why.

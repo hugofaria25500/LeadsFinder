@@ -1,24 +1,15 @@
 // The ONE place that talks to the backend. Every feature calls apiFetch() instead of fetch().
 import { getStoredToken } from './session'
 
-/** Connection info. In Electron it is injected by the preload script; in browser dev it comes from .env. */
 export interface ApiConfig {
   baseUrl: string
   token: string
 }
 
-// `window.leadsApi` only exists inside Electron (see desktop/preload).
-declare global {
-  interface Window {
-    leadsApi?: ApiConfig
-  }
-}
-
-/** True when the UI is served by the backend itself (installed "browser mode"), not by Electron or Vite. */
-export const isBrowserMode = () => !window.leadsApi && !import.meta.env.DEV
+/** True when the UI is served by the backend itself (the installed app), not by the Vite dev server. */
+export const isInstalledApp = () => !import.meta.env.DEV
 
 export function getApiConfig(): ApiConfig {
-  if (window.leadsApi) return window.leadsApi // Electron
   if (import.meta.env.DEV) {
     // Vite dev server: connection info comes from .env.local
     return {
@@ -26,7 +17,7 @@ export function getApiConfig(): ApiConfig {
       token: import.meta.env.VITE_API_TOKEN ?? '',
     }
   }
-  // Browser mode: the backend serves this page, so the API is on the same address.
+  // Installed app: the backend serves this page, so the API is on the same address.
   return { baseUrl: window.location.origin, token: getStoredToken() }
 }
 
@@ -62,13 +53,16 @@ export async function downloadFile(path: string, filename: string): Promise<void
   const { baseUrl, token } = getApiConfig()
   const response = await fetch(`${baseUrl}${path}`, { headers: { 'X-Api-Token': token } })
   if (!response.ok) throw new ApiError(response.status, `Download failed (${response.status})`)
-  // Turn the bytes into a temporary link and click it, which makes the app save the file.
+  // Turn the bytes into a temporary link and click it, which makes the browser save the file.
   const url = URL.createObjectURL(await response.blob())
   const link = document.createElement('a')
   link.href = url
   link.download = filename
+  document.body.appendChild(link)
   link.click()
-  URL.revokeObjectURL(url)
+  link.remove()
+  // Keep the blob alive for a while: revoking right away can cancel big downloads.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
 /** Uploads one file as multipart form data (the browser sets the Content-Type with its boundary). */

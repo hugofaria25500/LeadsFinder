@@ -1,4 +1,4 @@
-// Builds the "browser mode" package: a folder (and zip) that needs NO installer and NO Electron.
+// Builds the portable package: a folder (and zip) that needs NO installer and NO Electron.
 // Windows Smart App Control blocks unsigned .exe files, but it allows the signed Java runtime,
 // so this version runs the backend with the bundled Java and opens the user's own browser.
 // Run with: npm run portable   (it runs "bundle" first)
@@ -6,9 +6,9 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 
-const desktop = path.join(__dirname, '..')
-const build = path.join(desktop, 'build')
-const out = path.join(desktop, 'release', 'LeadsFinder')
+const packaging = path.join(__dirname, '..')
+const build = path.join(packaging, 'build')
+const out = path.join(packaging, 'release', 'LeadsFinder')
 
 fs.rmSync(out, { recursive: true, force: true })
 fs.mkdirSync(out, { recursive: true })
@@ -16,7 +16,7 @@ fs.mkdirSync(out, { recursive: true })
 // What the app needs at run time: Java runtime, backend, built UI.
 fs.cpSync(path.join(build, 'jre'), path.join(out, 'jre'), { recursive: true })
 fs.copyFileSync(path.join(build, 'backend.jar'), path.join(out, 'backend.jar'))
-fs.cpSync(path.join(desktop, '..', 'frontend', 'dist'), path.join(out, 'frontend'), { recursive: true })
+fs.cpSync(path.join(packaging, '..', 'frontend', 'dist'), path.join(out, 'frontend'), { recursive: true })
 
 // Double-click launcher. "start" + javaw (no console window) lets this script end right away.
 // LEADS_OPEN_BROWSER makes the backend open the browser; running it twice just re-opens the existing one.
@@ -56,7 +56,7 @@ fs.writeFileSync(path.join(out, 'README.txt'), [
 ].join('\r\n'))
 
 // Zip it with PowerShell (built into Windows).
-const zip = path.join(desktop, 'release', 'LeadsFinder-portable.zip')
+const zip = path.join(packaging, 'release', 'LeadsFinder-portable.zip')
 fs.rmSync(zip, { force: true })
 execFileSync('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '${out}' -DestinationPath '${zip}'`], { stdio: 'inherit' })
 console.log('Created:', out, 'and', zip)

@@ -1,0 +1,10 @@
+{
+  "name": "leadsfinder-packaging",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Builds the portable LeadsFinder folder (bundled Java + backend + UI). No dependencies.",
+  "scripts": {
+    "bundle": "node scripts/bundle.js",
+    "portable": "npm run bundle && node scripts/portable.js"
+  }
+}

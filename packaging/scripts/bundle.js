@@ -1,4 +1,4 @@
-// Builds everything the installer needs into desktop/build/:
+﻿// Builds everything the portable package needs into packaging/build/:
 //   1. the Spring Boot jar        -> build/backend.jar
 //   2. the React UI               -> ../frontend/dist
 //   3. a small Java runtime (JRE) -> build/jre   (made with jlink from the installed JDK)
@@ -41,4 +41,4 @@ const modules = [
 ].join(',')
 run(jdkTool('jlink'), ['--add-modules', modules, '--strip-debug', '--no-header-files', '--no-man-pages', '--output', path.join(build, 'jre')])
 
-console.log('Done. Now run: npm run dist')
+console.log('Done. Now run: npm run portable')
