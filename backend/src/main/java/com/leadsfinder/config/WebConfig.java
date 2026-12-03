@@ -10,6 +10,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
+import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
@@ -61,7 +62,9 @@ public class WebConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         if (props.staticDir() == null || props.staticDir().isBlank()) return;
         String location = Path.of(props.staticDir()).toAbsolutePath().toUri().toString(); // file:///.../ (ends with /)
-        registry.addResourceHandler("/**").addResourceLocations(location);
+        // "no-cache" = the browser may keep a copy but must ask if it changed before using it. Without it, a browser
+        // can keep showing the previous version after the app is updated.
+        registry.addResourceHandler("/**").addResourceLocations(location).setCacheControl(CacheControl.noCache());
     }
 
     @Override
