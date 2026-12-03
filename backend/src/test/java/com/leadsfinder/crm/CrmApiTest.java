@@ -201,6 +201,37 @@ class CrmApiTest {
     }
 
     @Test
+    void statsAndWinsSummariseTheLeads() throws Exception {
+        long cat = newCategory("Clinics");
+        long won = newCompany(cat, "\"name\":\"Won one\",\"potential\":8,\"website\":\"https://a.com\"");
+        long lost = newCompany(cat, "\"name\":\"Lost one\",\"potential\":2");
+        newCompany(cat, "\"name\":\"Open one\"");
+        mvc.perform(json(patch("/api/companies/" + won + "/status"), "{\"status\":\"WON\"}")).andExpect(status().isOk());
+        mvc.perform(json(patch("/api/companies/" + lost + "/status"), "{\"status\":\"LOST\"}")).andExpect(status().isOk());
+
+        mvc.perform(authed(get("/api/stats"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(3)).andExpect(jsonPath("$.open").value(1))
+                .andExpect(jsonPath("$.won").value(1)).andExpect(jsonPath("$.lost").value(1))
+                .andExpect(jsonPath("$.conversionRate").value(50.0))
+                .andExpect(jsonPath("$.averagePotential").value(5.0)).andExpect(jsonPath("$.rated").value(2))
+                .andExpect(jsonPath("$.withWebsite").value(1))
+                .andExpect(jsonPath("$.byCategory[0].won").value(1))
+                .andExpect(jsonPath("$.perMonth.length()").value(6))
+                .andExpect(jsonPath("$.perMonth[5].won").value(1))
+                .andExpect(jsonPath("$.potentialCounts[8]").value(1));
+
+        mvc.perform(authed(get("/api/wins"))).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Won one")).andExpect(jsonPath("$[0].categoryName").value("Clinics"));
+        mvc.perform(get("/api/stats")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void statsOfAnEmptyDatabaseHaveNoRatios() throws Exception {
+        mvc.perform(authed(get("/api/stats"))).andExpect(jsonPath("$.total").value(0))
+                .andExpect(jsonPath("$.conversionRate").doesNotExist()).andExpect(jsonPath("$.averagePotential").doesNotExist());
+    }
+
+    @Test
     void inspirationsCanBeSavedListedEditedAndDeleted() throws Exception {
         long cat = newCategory("Sites");
         String body = "{\"categoryId\":" + cat + ",\"title\":\"Nice site\",\"url\":\"https://example.com\","

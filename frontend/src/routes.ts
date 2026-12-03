@@ -21,6 +21,8 @@ export const ROUTES = {
    * never breaks old links; the name part is only for people. Add `?lead=12` to open a lead, `?lead=nova` for a new one.
    */
   category: (c: { id: number; name: string }) => `/categorias/${slugify(c.name)}-${c.id}`,
+  stats: '/estatisticas',
+  wins: '/conquistas',
   data: '/dados-e-copias',
 } as const
 

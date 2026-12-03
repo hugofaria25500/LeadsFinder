@@ -19,7 +19,7 @@ name `Company`. Migrations V1–V5 belong to the earlier lead-finder design; V6 
 ## Backend packages (`com.leadsfinder.*`)
 | Package | Purpose |
 |---|---|
-| `crm` | Categories, companies, notes, inspirations, dashboard. `Dtos` holds every request/response shape and its validation |
+| `crm` | Categories, companies, notes, inspirations, dashboard, statistics (`/api/stats`) and wins (`/api/wins`, computed in memory by `StatsService`; a win's date is its last "→ WON" history line, or the last edit if that line was cleared). `Dtos` holds every request/response shape and its validation |
 | `config` | Token filter, Host filter, CORS, static UI serving, typed properties, SQLite date converters |
 | `web` | Central error handling, `PageResponse`, exceptions |
 | `launcher` | Opens the browser, remembers the running instance, `/api/shutdown` (only when `leads.open-browser=true`) |
@@ -28,7 +28,7 @@ name `Company`. Migrations V1–V5 belong to the earlier lead-finder design; V6 
 ## Frontend (`frontend/src`)
 `api/client.ts` is the only code that calls the backend; `api/session.ts` reads the token from the URL fragment.
 `components/ui.tsx` is the small design kit (Button, Field, Card, Modal, Drawer...). Screens live in `features/crm`
-(Home, Category, company drawer), `features/inspiration` (gallery) and `features/data`. Server data uses TanStack Query, forms use React Hook Form + Zod.
+(Home, Category, company drawer), `features/inspiration` (gallery), `features/stats` (Estatísticas, `/estatisticas`), `features/wins` (Conquistas, `/conquistas`) and `features/data`. Server data uses TanStack Query, forms use React Hook Form + Zod.
 The open company is kept in the URL (`#/categorias/clinicas-1?lead=5` (name for people, trailing id for the app, so renames never break links); all addresses live in `frontend/src/routes.ts`).
 
 ## Security decisions

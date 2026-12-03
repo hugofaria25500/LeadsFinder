@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Icon, type IconName } from '../../components/icons'
-import { Button, Card, EmptyState, PageHeader } from '../../components/ui'
+import { Icon } from '../../components/icons'
+import { Button, Card, EmptyState, PageHeader, Stat } from '../../components/ui'
 import { ROUTES } from '../../routes'
 import { getDashboard, listCategories } from './api'
 import { CategoryDialog } from './CategoryDialog'
@@ -109,15 +109,3 @@ export function HomePage() {
   )
 }
 
-/** A number card with an icon and a soft coloured glow in the corner. */
-function Stat({ icon, label, value, accent }: { icon: IconName; label: string; value: string; accent: string }) {
-  return (
-    <Card className={`relative overflow-hidden bg-gradient-to-br ${accent} to-transparent p-5`}>
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-500">{label}</p>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 text-slate-600"><Icon name={icon} /></span>
-      </div>
-      <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
-    </Card>
-  )
-}
