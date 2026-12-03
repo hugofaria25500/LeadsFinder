@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -30,6 +31,22 @@ public final class Dtos {
 
     /** companyCount = all companies in the category; openCount = those not won/lost yet. */
     public record CategoryResponse(Long id, String name, String color, long companyCount, long openCount) {
+    }
+
+    // ---------- inspirations ----------
+
+    public record InspirationRequest(
+            @NotBlank @Size(max = 120) String title,
+            // Only http(s) links, so a saved "javascript:" address can never become a clickable link.
+            @NotBlank @Size(max = 500) @Pattern(regexp = "^https?://.+") String url,
+            @Size(max = 200) String tags,
+            @Size(max = 1000) String notes,
+            // Small preview picture as a data URL (the UI shrinks it first); only image types we render are accepted.
+            @Size(max = 600000) @Pattern(regexp = "^(data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+)?$") String image) {
+    }
+
+    public record InspirationResponse(Long id, String title, String url, List<String> tags, String notes, String image,
+                                      Instant createdAt) {
     }
 
     // ---------- companies ----------
