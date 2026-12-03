@@ -44,6 +44,11 @@ class BrowserModeTest {
     }
 
     @Test
+    void theBrowserMustRevalidateTheUiSoUpdatesShowUp() throws Exception {
+        mvc.perform(get("/index.html")).andExpect(header().string("Cache-Control", "no-cache"));
+    }
+
+    @Test
     void refusesRequestsForOtherHostNames() throws Exception {
         // DNS-rebinding protection: a page on evil.example must not reach the local server
         mvc.perform(get("/").header("Host", "evil.example")).andExpect(status().isForbidden());
