@@ -25,9 +25,11 @@ class CrmApiTest {
     @Autowired CompanyRepository companies;
     @Autowired CompanyNoteRepository notes;
     @Autowired CategoryRepository categories;
+    @Autowired InspirationRepository inspirations;
 
     @BeforeEach
     void clean() {
+        inspirations.deleteAll();
         notes.deleteAll();
         companies.deleteAll();
         categories.deleteAll();
@@ -196,6 +198,31 @@ class CrmApiTest {
         mvc.perform(authed(get("/api/companies/" + id + "/notes"))).andExpect(jsonPath("$[0].content").value("Call on Monday"));
         mvc.perform(authed(delete("/api/companies/" + id + "/notes/" + idOf(note)))).andExpect(status().isNoContent());
         mvc.perform(authed(get("/api/companies/" + id + "/notes"))).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void inspirationsCanBeSavedListedEditedAndDeleted() throws Exception {
+        String body = "{\"title\":\"Nice site\",\"url\":\"https://example.com\",\"tags\":\" Restaurante, minimalista,RESTAURANTE,\","
+                + "\"image\":\"data:image/png;base64,iVBORw0KGgo=\"}";
+        String created = mvc.perform(json(post("/api/inspirations"), body)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.tags.length()").value(2)).andExpect(jsonPath("$.tags[0]").value("restaurante"))
+                .andReturn().getResponse().getContentAsString();
+        long id = idOf(created);
+
+        mvc.perform(authed(get("/api/inspirations"))).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(json(put("/api/inspirations/" + id), "{\"title\":\"Renamed\",\"url\":\"http://example.org\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Renamed")).andExpect(jsonPath("$.tags.length()").value(0));
+        mvc.perform(authed(delete("/api/inspirations/" + id))).andExpect(status().isNoContent());
+        mvc.perform(authed(delete("/api/inspirations/" + id))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void inspirationsRejectUnsafeLinksAndImages() throws Exception {
+        mvc.perform(json(post("/api/inspirations"), "{\"title\":\"x\",\"url\":\"javascript:alert(1)\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/inspirations"), "{\"title\":\"\",\"url\":\"https://a.com\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/inspirations"), "{\"title\":\"x\",\"url\":\"https://a.com\",\"image\":\"data:image/svg+xml;base64,AAAA\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/inspirations").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
     }
 
     @Test
