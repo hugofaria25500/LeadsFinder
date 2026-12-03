@@ -178,6 +178,7 @@ export function CategoryPage() {
                 <tr>
                   <th className="px-4 py-3.5 font-medium">Empresa</th>
                   <th className="px-3 py-3.5 font-medium">Telefone</th>
+                  <th className="px-3 py-3.5 text-center font-medium">Site</th>
                   <th className="px-3 py-3.5 font-medium">Localização</th>
                   <th className="px-3 py-3.5 text-center font-medium">Potencial</th>
                   <th className="px-3 py-3.5 font-medium">Estado</th>
@@ -190,7 +191,7 @@ export function CategoryPage() {
                     onStatus={(status) => move.mutate({ id: c.id, status })} />
                 ))}
                 {visible.length === 0 && (
-                  <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
+                  <tr><td colSpan={7} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
                 )}
               </tbody>
             </table>
@@ -242,6 +243,11 @@ function Row({ lead: c, onOpen, onStatus }: { lead: Company; onOpen: () => void;
       </td>
       <td className="px-3 py-3">
         {c.phone ? <a href={`tel:${c.phone.replace(/\s/g, '')}`} onClick={stop} className={`${linkClass} whitespace-nowrap`}>{formatPhone(c.phone)}</a> : dash}
+      </td>
+      {/* Green dot = the lead has a website filled in, red = none (the address itself is in the form). */}
+      <td className="px-3 py-3 text-center">
+        <span role="img" aria-label={c.website ? 'Tem site' : 'Sem site'} title={c.website ? 'Tem site' : 'Sem site'}
+          className={`inline-block h-2.5 w-2.5 rounded-full ${c.website ? 'bg-emerald-400' : 'bg-rose-500'}`} />
       </td>
       <td className="px-3 py-3 text-slate-600"><span className="block max-w-[10rem] truncate">{c.location ?? dash}</span></td>
       <td className="px-3 py-3 text-center">
