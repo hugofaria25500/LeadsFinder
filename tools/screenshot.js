@@ -72,6 +72,12 @@ async function seed() {
   await api('/api/expenses', { name: 'Hospedagem', amount: 19.9, startDate: '2026-09-01', recurrence: 'MONTHLY' })
   await api('/api/expenses', { name: 'Domínio clinicaaurora.pt', amount: 14.5, startDate: '2026-11-12', recurrence: 'YEARLY', companyId: 18 })
   await api('/api/expenses', { name: 'Tema premium', amount: 59, startDate: '2026-12-02', recurrence: 'ONCE' })
+  // Domains: one about to expire, one already expired, one far away (dates relative to today).
+  const inDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
+  const ago = (n, years = 1) => inDays(-n - 365 * years)
+  await api('/api/domains', { name: 'clinicaaurora.pt', companyId: 18, registrar: 'Dominios.pt', registeredOn: ago(-12), expiresOn: inDays(12), annualCost: 14.5 })
+  await api('/api/domains', { name: 'sorrisoperfeito.pt', registeredOn: ago(5), expiresOn: inDays(-5), annualCost: 12 })
+  await api('/api/domains', { name: 'dentistanorte.com', companyId: 19, registrar: 'GoDaddy', registeredOn: inDays(-165), expiresOn: inDays(200), annualCost: 18.99 })
   // A few inspirations (no pictures: the gallery shows a globe placeholder).
   await api('/api/inspirations', { categoryId: category.id, title: 'Padaria com hero grande', url: 'https://example.com', notes: 'Gosto do topo com foto a ecrã inteiro.' })
   await api('/api/inspirations', { categoryId: category.id, title: 'Clínica moderna', url: 'https://example.org' })

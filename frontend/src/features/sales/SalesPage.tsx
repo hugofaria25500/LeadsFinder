@@ -124,6 +124,7 @@ export function SalesPage() {
             action={<Button variant="primary" onClick={() => setEditing('new')}>Registar o primeiro</Button>} />
         ) : (
           <div className="space-y-3">
+            <p className="text-xs text-slate-500">O custo anual dos domínios (página Domínios) já conta aqui nos totais e no lucro; não o registes duas vezes.</p>
             {expenses.data?.map((e) => (
               // The whole row opens the edit form; "Apagar" stops the click so it only deletes.
               <Card key={e.id} role="button" tabIndex={0} aria-label={`Editar ${e.name}`} onClick={() => setEditing(e)}
