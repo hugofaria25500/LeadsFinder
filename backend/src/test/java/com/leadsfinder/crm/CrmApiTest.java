@@ -202,25 +202,39 @@ class CrmApiTest {
 
     @Test
     void inspirationsCanBeSavedListedEditedAndDeleted() throws Exception {
-        String body = "{\"title\":\"Nice site\",\"url\":\"https://example.com\",\"tags\":\" Restaurante, minimalista,RESTAURANTE,\","
+        long cat = newCategory("Sites");
+        String body = "{\"categoryId\":" + cat + ",\"title\":\"Nice site\",\"url\":\"https://example.com\",\"tags\":\" Restaurante, minimalista,RESTAURANTE,\","
                 + "\"image\":\"data:image/png;base64,iVBORw0KGgo=\"}";
         String created = mvc.perform(json(post("/api/inspirations"), body)).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.tags.length()").value(2)).andExpect(jsonPath("$.tags[0]").value("restaurante"))
                 .andReturn().getResponse().getContentAsString();
         long id = idOf(created);
 
-        mvc.perform(authed(get("/api/inspirations"))).andExpect(jsonPath("$.length()").value(1));
-        mvc.perform(json(put("/api/inspirations/" + id), "{\"title\":\"Renamed\",\"url\":\"http://example.org\"}"))
+        mvc.perform(authed(get("/api/inspirations?categoryId=" + cat))).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(authed(get("/api/inspirations?categoryId=" + (cat + 1000)))).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(json(put("/api/inspirations/" + id), "{\"categoryId\":" + cat + ",\"title\":\"Renamed\",\"url\":\"http://example.org\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Renamed")).andExpect(jsonPath("$.tags.length()").value(0));
         mvc.perform(authed(delete("/api/inspirations/" + id))).andExpect(status().isNoContent());
         mvc.perform(authed(delete("/api/inspirations/" + id))).andExpect(status().isNotFound());
     }
 
     @Test
+    void inspirationsBelongToACategoryAndGoWithIt() throws Exception {
+        long cat = newCategory("Sites");
+        mvc.perform(json(post("/api/inspirations"), "{\"categoryId\":" + cat + ",\"title\":\"a\",\"url\":\"https://a.com\"}")).andExpect(status().isCreated());
+        mvc.perform(json(post("/api/inspirations"), "{\"categoryId\":99999,\"title\":\"a\",\"url\":\"https://a.com\"}")).andExpect(status().isNotFound());
+        mvc.perform(json(post("/api/inspirations"), "{\"title\":\"a\",\"url\":\"https://a.com\"}")).andExpect(status().isBadRequest());
+
+        mvc.perform(authed(delete("/api/categories/" + cat))).andExpect(status().isNoContent());
+        org.junit.jupiter.api.Assertions.assertEquals(0, inspirations.count());
+    }
+
+    @Test
     void inspirationsRejectUnsafeLinksAndImages() throws Exception {
-        mvc.perform(json(post("/api/inspirations"), "{\"title\":\"x\",\"url\":\"javascript:alert(1)\"}")).andExpect(status().isBadRequest());
-        mvc.perform(json(post("/api/inspirations"), "{\"title\":\"\",\"url\":\"https://a.com\"}")).andExpect(status().isBadRequest());
-        mvc.perform(json(post("/api/inspirations"), "{\"title\":\"x\",\"url\":\"https://a.com\",\"image\":\"data:image/svg+xml;base64,AAAA\"}"))
+        long cat = newCategory("Sites");
+        mvc.perform(json(post("/api/inspirations"), "{\"categoryId\":" + cat + ",\"title\":\"x\",\"url\":\"javascript:alert(1)\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/inspirations"), "{\"categoryId\":" + cat + ",\"title\":\"\",\"url\":\"https://a.com\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/inspirations"), "{\"categoryId\":" + cat + ",\"title\":\"x\",\"url\":\"https://a.com\",\"image\":\"data:image/svg+xml;base64,AAAA\"}"))
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/api/inspirations").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
     }

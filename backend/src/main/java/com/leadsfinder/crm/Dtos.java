@@ -36,6 +36,7 @@ public final class Dtos {
     // ---------- inspirations ----------
 
     public record InspirationRequest(
+            @NotNull Long categoryId,
             @NotBlank @Size(max = 120) String title,
             // Only http(s) links, so a saved "javascript:" address can never become a clickable link.
             @NotBlank @Size(max = 500) @Pattern(regexp = "^https?://.+") String url,
@@ -45,7 +46,7 @@ public final class Dtos {
             @Size(max = 600000) @Pattern(regexp = "^(data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+)?$") String image) {
     }
 
-    public record InspirationResponse(Long id, String title, String url, List<String> tags, String notes, String image,
+    public record InspirationResponse(Long id, Long categoryId, String title, String url, List<String> tags, String notes, String image,
                                       Instant createdAt) {
     }
 

@@ -62,8 +62,8 @@ async function seed() {
     await api('/api/companies', { categoryId: category.id, name, contactName, phone, email, website, location, potential, leadDate, status, nextFollowUp, notes })
   }
   // A few inspirations (no pictures: the gallery shows a globe placeholder).
-  await api('/api/inspirations', { title: 'Padaria com hero grande', url: 'https://example.com', tags: 'restaurante, minimalista', notes: 'Gosto do topo com foto a ecrã inteiro.' })
-  await api('/api/inspirations', { title: 'Clínica moderna', url: 'https://example.org', tags: 'saude, minimalista' })
+  await api('/api/inspirations', { categoryId: category.id, title: 'Padaria com hero grande', url: 'https://example.com', tags: 'restaurante, minimalista', notes: 'Gosto do topo com foto a ecrã inteiro.' })
+  await api('/api/inspirations', { categoryId: category.id, title: 'Clínica moderna', url: 'https://example.org', tags: 'saude, minimalista' })
 }
 
 async function waitForBackend() {

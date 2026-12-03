@@ -1,16 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
-import { Button, Card, EmptyState, PageHeader, fieldClass } from '../../components/ui'
+import { Button, Card, EmptyState, fieldClass } from '../../components/ui'
 import { Icon } from '../../components/icons'
 import { shortUrl } from '../crm/format'
 import { deleteInspiration, listInspirations } from './api'
 import { InspirationDialog } from './InspirationDialog'
 import { allTags, filterInspirations, isSafeLink, type Inspiration } from './types'
 
-/** Gallery of websites you like, to take ideas from when building a lead's site. */
-export function InspirationPage() {
+/** Gallery of websites you like for one category, to take ideas from when building a lead's site. */
+export function InspirationSection({ categoryId }: { categoryId: number }) {
   const queryClient = useQueryClient()
-  const items = useQuery({ queryKey: ['inspirations'], queryFn: listInspirations })
+  const items = useQuery({ queryKey: ['inspirations', categoryId], queryFn: () => listInspirations(categoryId) })
   const [text, setText] = useState('')
   const [tag, setTag] = useState('')
   const [editing, setEditing] = useState<Inspiration | 'new' | null>(null)
@@ -26,8 +26,10 @@ export function InspirationPage() {
 
   return (
     <div>
-      <PageHeader title="Inspiração" subtitle="Sites de que gostas, para teres ideias quando fores construir o de uma lead."
-        actions={<Button variant="primary" onClick={() => setEditing('new')}><Icon name="plus" /> Nova inspiração</Button>} />
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <p className="text-sm text-slate-500">Sites de que gostas, para teres ideias quando fores construir o de uma lead desta categoria.</p>
+        <Button variant="primary" onClick={() => setEditing('new')}><Icon name="plus" /> Nova inspiração</Button>
+      </div>
 
       {items.isLoading ? null : all.length === 0 ? (
         <EmptyState title="Ainda não guardaste nenhum site" text="Guarda o endereço, uma captura de ecrã e etiquetas (ex.: restaurante, minimalista)."
@@ -84,7 +86,7 @@ export function InspirationPage() {
         </>
       )}
 
-      {editing && <InspirationDialog existing={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
+      {editing && <InspirationDialog categoryId={categoryId} existing={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </div>
   )
 }

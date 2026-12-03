@@ -1,6 +1,7 @@
 /** Mirrors Dtos.InspirationResponse. */
 export interface Inspiration {
   id: number
+  categoryId: number
   title: string
   url: string
   tags: string[]

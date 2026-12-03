@@ -15,14 +15,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class InspirationService {
 
     private final InspirationRepository repo;
+    private final CategoryRepository categories;
 
-    public InspirationService(InspirationRepository repo) {
+    public InspirationService(InspirationRepository repo, CategoryRepository categories) {
         this.repo = repo;
+        this.categories = categories;
     }
 
     @Transactional(readOnly = true)
-    public List<InspirationResponse> list() {
-        return repo.findAllByOrderByCreatedAtDescIdDesc().stream().map(this::toResponse).toList();
+    public List<InspirationResponse> list(Long categoryId) {
+        return repo.findByCategoryIdOrderByCreatedAtDescIdDesc(categoryId).stream().map(this::toResponse).toList();
     }
 
     public InspirationResponse create(InspirationRequest r) {
@@ -43,6 +45,8 @@ public class InspirationService {
     }
 
     private void apply(Inspiration i, InspirationRequest r) {
+        if (!categories.existsById(r.categoryId())) throw new NotFoundException("Category not found");
+        i.setCategoryId(r.categoryId());
         i.setTitle(r.title().trim());
         i.setUrl(r.url().trim());
         i.setTags(normaliseTags(r.tags()));
@@ -65,7 +69,7 @@ public class InspirationService {
     }
 
     private InspirationResponse toResponse(Inspiration i) {
-        return new InspirationResponse(i.getId(), i.getTitle(), i.getUrl(),
+        return new InspirationResponse(i.getId(), i.getCategoryId(), i.getTitle(), i.getUrl(),
                 i.getTags().isEmpty() ? List.of() : List.of(i.getTags().split(",")),
                 i.getNotes(), i.getImage(), i.getCreatedAt());
     }

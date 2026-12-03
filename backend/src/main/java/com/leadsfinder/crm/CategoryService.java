@@ -22,8 +22,11 @@ public class CategoryService {
     private final CategoryRepository categories;
     private final CompanyRepository companies;
     private final CompanyNoteRepository notes;
+    private final InspirationRepository inspirations;
 
-    public CategoryService(CategoryRepository categories, CompanyRepository companies, CompanyNoteRepository notes) {
+    public CategoryService(CategoryRepository categories, CompanyRepository companies, CompanyNoteRepository notes,
+                           InspirationRepository inspirations) {
+        this.inspirations = inspirations;
         this.categories = categories;
         this.companies = companies;
         this.notes = notes;
@@ -53,12 +56,13 @@ public class CategoryService {
         return toResponse(category); // saved automatically at the end of the transaction
     }
 
-    /** Deletes the category together with its companies and their notes. */
+    /** Deletes the category together with its companies, their notes and its inspirations. */
     public void delete(Long id) {
         Category category = get(id);
         List<Company> inside = companies.findByCategoryId(id);
         notes.deleteByCompanyIdIn(inside.stream().map(Company::getId).toList());
         companies.deleteAll(inside);
+        inspirations.deleteByCategoryId(id);
         categories.delete(category);
     }
 

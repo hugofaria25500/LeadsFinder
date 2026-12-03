@@ -1,9 +1,9 @@
 import { apiFetch } from '../../api/client'
 import type { Inspiration, InspirationInput } from './types'
 
-export const listInspirations = () => apiFetch<Inspiration[]>('/api/inspirations')
+export const listInspirations = (categoryId: number) => apiFetch<Inspiration[]>(`/api/inspirations?categoryId=${categoryId}`)
 
-export const saveInspiration = (id: number | null, body: InspirationInput) =>
+export const saveInspiration = (id: number | null, body: InspirationInput & { categoryId: number }) =>
   apiFetch<Inspiration>(id ? `/api/inspirations/${id}` : '/api/inspirations', {
     method: id ? 'PUT' : 'POST',
     body: JSON.stringify(body),

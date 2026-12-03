@@ -17,6 +17,9 @@ public class Inspiration {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "category_id", nullable = false)
+    private Long categoryId;
+
     @Column(nullable = false)
     private String title;
 
@@ -38,6 +41,8 @@ public class Inspiration {
     protected Inspiration() { } // required by JPA
 
     public Long getId() { return id; }
+    public Long getCategoryId() { return categoryId; }
+    public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
     public String getUrl() { return url; }
