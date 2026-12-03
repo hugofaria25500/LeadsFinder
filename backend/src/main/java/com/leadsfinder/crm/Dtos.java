@@ -33,6 +33,31 @@ public final class Dtos {
     public record CategoryResponse(Long id, String name, String color, long companyCount, long openCount) {
     }
 
+    // ---------- statistics and wins ----------
+
+    /** One row of the "by category" table. */
+    public record CategoryStat(Long id, String name, String color, long total, long open, long won, long lost) {
+    }
+
+    /** New leads and won leads in one calendar month ("2026-12"). */
+    public record MonthStat(String month, long created, long won) {
+    }
+
+    /**
+     * Everything the statistics page shows. conversionRate = won / (won + lost) in percent (null until one lead is closed);
+     * averagePotential only counts rated leads (null when none); potentialCounts[n] = leads rated n (0 to 10).
+     */
+    public record StatsResponse(long total, long open, long won, long lost, Double conversionRate,
+                                Double averagePotential, long rated, long withWebsite, long overdue,
+                                Map<CompanyStatus, Long> byStatus, List<CategoryStat> byCategory,
+                                List<MonthStat> perMonth, long[] potentialCounts) {
+    }
+
+    /** A won lead for the "Conquistas" page. wonAt = when its status became Won. */
+    public record WinResponse(Long id, String name, String contactName, String phone, Integer potential,
+                              Long categoryId, String categoryName, String categoryColor, Instant wonAt) {
+    }
+
     // ---------- inspirations ----------
 
     public record InspirationRequest(

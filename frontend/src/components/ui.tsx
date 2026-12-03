@@ -1,6 +1,6 @@
 // Small building blocks shared by every screen, so the whole app looks the same.
 import { useEffect, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
-import { Icon } from './icons'
+import { Icon, type IconName } from './icons'
 
 // ---------- Button ----------
 const VARIANTS = {
@@ -52,6 +52,19 @@ export function Field({ label, error, required, children }: { label: string; err
 // ---------- Layout pieces ----------
 export function Card({ className = '', children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div {...props} className={`rounded-2xl bg-surface/90 shadow-lg shadow-black/20 ring-1 ring-white/[0.06] backdrop-blur ${className}`}>{children}</div>
+}
+
+/** A number card with an icon and a soft coloured glow in the corner. */
+export function Stat({ icon, label, value, accent }: { icon: IconName; label: string; value: string; accent: string }) {
+  return (
+    <Card className={`relative overflow-hidden bg-gradient-to-br ${accent} to-transparent p-5`}>
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-500">{label}</p>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 text-slate-600"><Icon name={icon} /></span>
+      </div>
+      <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
+    </Card>
+  )
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: string; actions?: ReactNode }) {
