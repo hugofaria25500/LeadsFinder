@@ -24,8 +24,7 @@ export function HomePage() {
 
   return (
     <div>
-      <PageHeader title="Início" subtitle="O resumo das tuas leads."
-        actions={<Button variant="primary" onClick={() => setCreating(true)}><Icon name="plus" /> Nova categoria</Button>} />
+      <PageHeader title="Início" subtitle="O resumo das tuas leads." />
 
       {none ? (
         <EmptyState title="Começa por criar uma categoria"
