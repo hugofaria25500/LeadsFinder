@@ -49,9 +49,27 @@ export function describeNote(content: string): string {
   return `Estado: ${label(m[1])} → ${label(m[2])}`
 }
 
-/** Colour of the potential badge: low = red, medium = amber, high = green (same solid look as the status badges). */
-export const potentialStyle = (n: number): string =>
-  n >= 7 ? 'bg-emerald-400 text-slate-50' : n >= 4 ? 'bg-amber-400 text-slate-50' : 'bg-rose-400 text-slate-50'
+/**
+ * One colour per potential value, 0 to 10: red (0) through orange and yellow to green (10).
+ * Full class names on purpose: Tailwind only generates classes it can find as whole strings.
+ * Dark red/orange get light text; the lighter colours get dark text (this app's slate scale is inverted).
+ */
+const POTENTIAL_COLOURS = [
+  'bg-red-700 text-white', // 0
+  'bg-red-500 text-white', // 1
+  'bg-orange-600 text-white', // 2
+  'bg-orange-500 text-slate-50', // 3
+  'bg-amber-500 text-slate-50', // 4
+  'bg-yellow-400 text-slate-50', // 5
+  'bg-lime-400 text-slate-50', // 6
+  'bg-lime-500 text-slate-50', // 7
+  'bg-green-500 text-slate-50', // 8
+  'bg-emerald-500 text-slate-50', // 9
+  'bg-emerald-600 text-white', // 10
+] as const
+
+/** Colour of the potential badge, from the 11-step scale above (values outside 0-10 are clamped). */
+export const potentialStyle = (n: number): string => POTENTIAL_COLOURS[Math.min(10, Math.max(0, Math.round(n)))]
 
 export const COLOR_NAMES = ['indigo', 'blue', 'teal', 'emerald', 'amber', 'rose', 'violet', 'slate'] as const
 export type ColorName = (typeof COLOR_NAMES)[number]
