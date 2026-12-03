@@ -11,7 +11,7 @@ import { CategoryPage } from './features/crm/CategoryPage'
 import { HomePage } from './features/crm/HomePage'
 import { DataPage } from './features/data/DataPage'
 import { StatsPage } from './features/stats/StatsPage'
-import { WinsPage } from './features/wins/WinsPage'
+import { SalesPage } from './features/sales/SalesPage'
 
 // Grab the secret token from the address before the router starts.
 captureTokenFromUrl()
@@ -28,7 +28,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path={ROUTES.home} element={<HomePage />} />
             <Route path={ROUTES.categoryPattern} element={<CategoryPage />} />
             <Route path={ROUTES.stats} element={<StatsPage />} />
-            <Route path={ROUTES.wins} element={<WinsPage />} />
+            <Route path={ROUTES.sales} element={<SalesPage />} />
             <Route path={ROUTES.data} element={<DataPage />} />
           </Route>
         </Routes>

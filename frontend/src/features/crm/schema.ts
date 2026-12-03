@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { parseEuros } from './format'
 import { STATUSES } from './types'
 
 /*
@@ -16,6 +17,7 @@ export const companyFormSchema = z
     website: z.string().max(500),
     location: z.string().max(200), // free text
     potential: z.string().regex(/^(\d|10)?$/, 'O potencial vai de 0 a 10'), // "" = not rated
+    saleValue: z.string().refine((v) => !Number.isNaN(parseEuros(v)), 'O valor da venda não é válido'), // euros, "" = not reported
     notes: z.string().max(2000),
     leadDate: z.string().min(1, 'Indica a data da lead'), // yyyy-mm-dd from the date input
     status: z.enum(STATUSES),
@@ -50,6 +52,8 @@ export function toRequestBody(v: CompanyFormValues) {
     website: normalizeWebsite(v.website),
     location: blankToNull(v.location),
     potential: v.potential === '' ? null : Number(v.potential),
+    // Only a won lead has a sale value (the server also drops it for other statuses).
+    saleValue: v.status === 'WON' ? parseEuros(v.saleValue) : null,
     notes: blankToNull(v.notes),
     leadDate: v.leadDate,
     status: v.status,

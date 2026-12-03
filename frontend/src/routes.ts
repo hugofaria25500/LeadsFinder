@@ -22,7 +22,7 @@ export const ROUTES = {
    */
   category: (c: { id: number; name: string }) => `/categorias/${slugify(c.name)}-${c.id}`,
   stats: '/estatisticas',
-  wins: '/conquistas',
+  sales: '/vendas',
   data: '/dados-e-copias',
 } as const
 

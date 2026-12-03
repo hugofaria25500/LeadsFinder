@@ -1,12 +1,12 @@
 package com.leadsfinder.crm;
 
 import com.leadsfinder.crm.Dtos.StatsResponse;
-import com.leadsfinder.crm.Dtos.WinResponse;
+import com.leadsfinder.crm.Dtos.SaleResponse;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Read-only endpoints for the statistics and wins pages. */
+/** Read-only endpoints for the statistics and sales pages. */
 @RestController
 public class StatsController {
 
@@ -21,8 +21,8 @@ public class StatsController {
         return service.stats();
     }
 
-    @GetMapping("/api/wins")
-    public List<WinResponse> wins() {
-        return service.wins();
+    @GetMapping("/api/sales")
+    public List<SaleResponse> sales() {
+        return service.sales();
     }
 }

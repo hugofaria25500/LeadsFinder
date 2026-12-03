@@ -43,7 +43,7 @@ export function Layout() {
 
         <NavLink to={ROUTES.home} end className={linkClass}><Icon name="home" /> Início</NavLink>
         <NavLink to={ROUTES.stats} className={linkClass}><Icon name="chart" /> Estatísticas</NavLink>
-        <NavLink to={ROUTES.wins} className={linkClass}><Icon name="trophy" /> Conquistas</NavLink>
+        <NavLink to={ROUTES.sales} className={linkClass}><Icon name="euro" /> Vendas</NavLink>
 
         <p className="mb-2 mt-7 px-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400">Categorias</p>
         <div className="-mx-1 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-1">

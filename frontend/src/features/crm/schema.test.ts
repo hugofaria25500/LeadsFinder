@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { companyFormSchema, normalizeWebsite, toRequestBody } from './schema'
 
 const valid = {
-  categoryId: '1', name: 'Clinica Sol', contactName: '', phone: '912345678', email: '', website: '', location: '', potential: '',
+  categoryId: '1', name: 'Clinica Sol', contactName: '', phone: '912345678', email: '', website: '', location: '', potential: '', saleValue: '',
   notes: '', leadDate: '2026-01-15', status: 'NEW', nextFollowUp: '',
 }
 
@@ -29,6 +29,13 @@ describe('companyFormSchema', () => {
     expect(messages({ ...valid, leadDate: '' })).toContain('Indica a data da lead')
   })
 
+  it('accepts a sale value in euros and sends it only for won leads', () => {
+    expect(companyFormSchema.safeParse({ ...valid, saleValue: '1 500,50' }).success).toBe(true)
+    expect(messages({ ...valid, saleValue: 'abc' })).toContain('O valor da venda não é válido')
+    const won = { ...valid, status: 'WON', saleValue: '1500,5' }
+    expect(toRequestBody(companyFormSchema.parse(won)).saleValue).toBe(1500.5)
+    expect(toRequestBody(companyFormSchema.parse({ ...won, status: 'LOST' })).saleValue).toBeNull()
+  })
   it('accepts potential 0 to 10 or empty and rejects the rest', () => {
     for (const ok of ['', '0', '7', '10']) expect(companyFormSchema.safeParse({ ...valid, potential: ok }).success).toBe(true)
     for (const bad of ['11', '-1', 'x']) expect(messages({ ...valid, potential: bad })).toContain('O potencial vai de 0 a 10')

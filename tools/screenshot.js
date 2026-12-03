@@ -65,6 +65,9 @@ async function seed() {
   for (const [name, contactName, phone, email, website, location, potential, leadDate, status, nextFollowUp, notes] of leads) {
     await api('/api/companies', { categoryId: category.id, name, contactName, phone, email, website, location, potential, leadDate, status, nextFollowUp, notes })
   }
+  // Won leads with a sale value (and one without), for the sales page.
+  await api('/api/companies', { categoryId: category.id, name: 'Clínica Aurora', contactName: 'Paula Reis', phone: '910000111', leadDate: '2026-11-10', status: 'WON', potential: 9, saleValue: 2400 })
+  await api('/api/companies', { categoryId: category.id, name: 'Dentista Norte', contactName: 'Hugo Dias', phone: '910000222', leadDate: '2026-10-05', status: 'WON', potential: 6, saleValue: 1250.5 })
   // A few inspirations (no pictures: the gallery shows a globe placeholder).
   await api('/api/inspirations', { categoryId: category.id, title: 'Padaria com hero grande', url: 'https://example.com', notes: 'Gosto do topo com foto a ecrã inteiro.' })
   await api('/api/inspirations', { categoryId: category.id, title: 'Clínica moderna', url: 'https://example.org' })

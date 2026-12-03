@@ -171,6 +171,9 @@ public class CompanyService {
         company.setLeadDate(r.leadDate());
         company.setNextFollowUp(r.nextFollowUp()); // null clears the follow-up
         if (r.status() != null) company.setStatus(r.status());
+        // Euros -> cents (the DTO allows at most 2 decimals). Kept only for won leads; setStatus already clears it otherwise.
+        company.setSaleCents(company.getStatus() == CompanyStatus.WON && r.saleValue() != null
+                ? r.saleValue().movePointRight(2).longValueExact() : null);
     }
 
     private static String blankToNull(String value) {

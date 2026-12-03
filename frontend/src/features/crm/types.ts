@@ -112,6 +112,7 @@ export interface Company {
   website: string | null
   location: string | null
   potential: number | null // your own rating 0-10, null = not rated
+  saleValue: number | null // euros a WON lead was sold for, null = not reported
   notes: string | null
   leadDate: string // yyyy-mm-dd
   status: Status
