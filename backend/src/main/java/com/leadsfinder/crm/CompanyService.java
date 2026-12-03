@@ -28,8 +28,11 @@ public class CompanyService {
     private final CompanyRepository companies;
     private final CompanyNoteRepository notes;
     private final CategoryService categories;
+    private final ExpenseRepository expenses;
 
-    public CompanyService(CompanyRepository companies, CompanyNoteRepository notes, CategoryService categories) {
+    public CompanyService(CompanyRepository companies, CompanyNoteRepository notes, CategoryService categories,
+                          ExpenseRepository expenses) {
+        this.expenses = expenses;
         this.companies = companies;
         this.notes = notes;
         this.categories = categories;
@@ -76,8 +79,14 @@ public class CompanyService {
         return company;
     }
 
+    /** The costs stay (money was still spent) but no longer point at a lead that is gone. */
+    private void unlinkExpenses(Long companyId) {
+        expenses.findByCompanyId(companyId).forEach(e -> e.setCompanyId(null));
+    }
+
     public void delete(Long id) {
         Company company = get(id);
+        unlinkExpenses(id);
         notes.deleteByCompanyId(id); // SQLite foreign keys are not enforced by default, so clean up ourselves
         companies.delete(company);
     }

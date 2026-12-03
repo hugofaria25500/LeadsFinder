@@ -1,6 +1,8 @@
 package com.leadsfinder.crm;
 
 import com.leadsfinder.crm.Dtos.CategoryStat;
+import com.leadsfinder.crm.Dtos.FinanceMonth;
+import com.leadsfinder.crm.Dtos.FinanceResponse;
 import com.leadsfinder.crm.Dtos.MonthStat;
 import com.leadsfinder.crm.Dtos.StatsResponse;
 import com.leadsfinder.crm.Dtos.SaleResponse;
@@ -29,8 +31,11 @@ public class StatsService {
     private final CompanyRepository companies;
     private final CategoryRepository categories;
     private final CompanyNoteRepository notes;
+    private final ExpenseRepository expenses;
 
-    public StatsService(CompanyRepository companies, CategoryRepository categories, CompanyNoteRepository notes) {
+    public StatsService(CompanyRepository companies, CategoryRepository categories, CompanyNoteRepository notes,
+                        ExpenseRepository expenses) {
+        this.expenses = expenses;
         this.companies = companies;
         this.categories = categories;
         this.notes = notes;
@@ -64,15 +69,39 @@ public class StatsService {
     /** Won leads with what they were sold for, most recent sale first. */
     public List<SaleResponse> sales() {
         Map<Long, Category> byId = categories.findAll().stream().collect(Collectors.toMap(Category::getId, c -> c));
+        YearMonth now = YearMonth.now();
+        // Costs tied to each lead, added up to today.
+        Map<Long, Long> costsByLead = expenses.findAll().stream().filter(e -> e.getCompanyId() != null)
+                .collect(Collectors.groupingBy(Expense::getCompanyId, Collectors.summingLong(e -> e.spentUpTo(now))));
         return companies.findAll().stream()
                 .filter(c -> c.getStatus() == CompanyStatus.WON)
                 .map(c -> {
                     Category cat = byId.get(c.getCategoryId());
                     return new SaleResponse(c.getId(), c.getName(), c.getContactName(), c.getPhone(), c.getPotential(), Company.euros(c.getSaleCents()),
-                            c.getCategoryId(), cat == null ? "" : cat.getName(), cat == null ? "slate" : cat.getColor(), wonAt(c));
+                            Company.euros(costsByLead.getOrDefault(c.getId(), 0L)), c.getCategoryId(), cat == null ? "" : cat.getName(), cat == null ? "slate" : cat.getColor(), wonAt(c));
                 })
                 .sorted(Comparator.comparing(SaleResponse::wonAt).reversed())
                 .toList();
+    }
+
+    /** Money in and out: totals so far, the recurring bill right now, and the last six months side by side. */
+    public FinanceResponse finance() {
+        YearMonth now = YearMonth.now();
+        ZoneId zone = ZoneId.systemDefault();
+        List<Company> won = companies.findAll().stream().filter(c -> c.getStatus() == CompanyStatus.WON && c.getSaleCents() != null).toList();
+        List<Expense> costs = expenses.findAll();
+
+        long revenue = won.stream().mapToLong(Company::getSaleCents).sum();
+        long spent = costs.stream().mapToLong(e -> e.spentUpTo(now)).sum();
+        long monthly = costs.stream().mapToLong(e -> e.monthlyCentsAt(now)).sum();
+
+        List<FinanceMonth> months = java.util.stream.IntStream.rangeClosed(0, MONTHS - 1).mapToObj(i -> now.minusMonths(MONTHS - 1 - i)).map(m -> {
+            long in = won.stream().filter(c -> YearMonth.from(wonAt(c).atZone(zone)).equals(m)).mapToLong(Company::getSaleCents).sum();
+            long out = costs.stream().filter(e -> e.occursIn(m)).mapToLong(Expense::getAmountCents).sum();
+            return new FinanceMonth(m.toString(), Company.euros(in), Company.euros(out));
+        }).toList();
+
+        return new FinanceResponse(Company.euros(revenue), Company.euros(spent), Company.euros(revenue - spent), Company.euros(monthly), months);
     }
 
     /** When the lead was won: the date of its last "→ WON" history line; the last edit if that line was cleared. */

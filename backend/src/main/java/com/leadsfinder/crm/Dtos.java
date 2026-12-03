@@ -58,7 +58,32 @@ public final class Dtos {
 
     /** A won lead for the "Vendas" page. saleValue = what it was sold for (null = not reported); wonAt = when it became Won. */
     public record SaleResponse(Long id, String name, String contactName, String phone, Integer potential, BigDecimal saleValue,
+                              BigDecimal costs, // what the costs tied to this lead added up to so far
                               Long categoryId, String categoryName, String categoryColor, Instant wonAt) {
+    }
+
+    // ---------- expenses and finance ----------
+
+    public record ExpenseRequest(
+            @NotBlank @Size(max = 100) String name,
+            @NotNull @DecimalMin("0.01") @Digits(integer = 8, fraction = 2) BigDecimal amount,
+            @NotNull LocalDate startDate,
+            @NotNull Expense.Recurrence recurrence,
+            LocalDate endDate,   // only used by recurring costs
+            Long companyId) {    // optional lead (a sale) this cost belongs to
+    }
+
+    /** spent = what this cost has added up to so far (all its months until today). */
+    public record ExpenseResponse(Long id, String name, BigDecimal amount, LocalDate startDate, Expense.Recurrence recurrence,
+                                  LocalDate endDate, Long companyId, String companyName, BigDecimal spent) {
+    }
+
+    public record FinanceMonth(String month, BigDecimal revenue, BigDecimal costs) {
+    }
+
+    /** revenue = all sales reported; costs = everything spent until today; monthlyCost = the recurring bill right now. */
+    public record FinanceResponse(BigDecimal revenue, BigDecimal costs, BigDecimal profit, BigDecimal monthlyCost,
+                                  List<FinanceMonth> perMonth) {
     }
 
     // ---------- inspirations ----------

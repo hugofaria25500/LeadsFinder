@@ -26,9 +26,11 @@ class CrmApiTest {
     @Autowired CompanyNoteRepository notes;
     @Autowired CategoryRepository categories;
     @Autowired InspirationRepository inspirations;
+    @Autowired ExpenseRepository expenses;
 
     @BeforeEach
     void clean() {
+        expenses.deleteAll();
         inspirations.deleteAll();
         notes.deleteAll();
         companies.deleteAll();
@@ -245,6 +247,51 @@ class CrmApiTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"phone\":\"9\",\"leadDate\":\"2026-01-01\",\"status\":\"WON\",\"saleValue\":1.234}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void expensesFeedTheFinanceNumbersAndTheCostOfASale() throws Exception {
+        long cat = newCategory("Clinics");
+        long sold = newCompany(cat, "\"name\":\"Sold\",\"status\":\"WON\",\"saleValue\":1000");
+        String thisMonth = java.time.LocalDate.now().withDayOfMonth(1).toString();
+
+        // a one-off domain tied to the sale, and a running monthly subscription that is not tied to anything
+        mvc.perform(json(post("/api/expenses"), "{\"name\":\"Domain\",\"amount\":15.5,\"startDate\":\"" + thisMonth + "\",\"recurrence\":\"ONCE\",\"companyId\":" + sold + "}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.companyName").value("Sold")).andExpect(jsonPath("$.spent").value(15.5));
+        mvc.perform(json(post("/api/expenses"), "{\"name\":\"Hosting\",\"amount\":20,\"startDate\":\"" + thisMonth + "\",\"recurrence\":\"MONTHLY\"}"))
+                .andExpect(status().isCreated());
+
+        mvc.perform(authed(get("/api/finance"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.revenue").value(1000.0)).andExpect(jsonPath("$.costs").value(35.5))
+                .andExpect(jsonPath("$.profit").value(964.5)).andExpect(jsonPath("$.monthlyCost").value(20.0))
+                .andExpect(jsonPath("$.perMonth[5].costs").value(35.5)).andExpect(jsonPath("$.perMonth[5].revenue").value(1000.0));
+        mvc.perform(authed(get("/api/sales"))).andExpect(jsonPath("$[0].costs").value(15.5));
+
+        // deleting the lead keeps the cost but unlinks it
+        mvc.perform(authed(delete("/api/companies/" + sold))).andExpect(status().isNoContent());
+        mvc.perform(authed(get("/api/expenses"))).andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[?(@.name=='Domain')].companyId[0]").doesNotExist());
+    }
+
+    @Test
+    void expensesAreValidated() throws Exception {
+        String ok = "\"name\":\"X\",\"startDate\":\"2026-01-01\",\"recurrence\":\"MONTHLY\"";
+        mvc.perform(json(post("/api/expenses"), "{" + ok + ",\"amount\":0}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/expenses"), "{" + ok + ",\"amount\":1.234}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/expenses"), "{\"name\":\"\",\"amount\":5,\"startDate\":\"2026-01-01\",\"recurrence\":\"ONCE\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/expenses"), "{" + ok + ",\"amount\":5,\"endDate\":\"2025-12-31\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/expenses"), "{" + ok + ",\"amount\":5,\"companyId\":99999}")).andExpect(status().isNotFound());
+        mvc.perform(json(post("/api/expenses"), "{\"name\":\"Old\",\"amount\":5,\"startDate\":\"1900-01-01\",\"recurrence\":\"ONCE\"}")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/expenses").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
+
+        // edit and delete
+        String body = mvc.perform(json(post("/api/expenses"), "{" + ok + ",\"amount\":5}")).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long id = idOf(body);
+        mvc.perform(json(put("/api/expenses/" + id), "{\"name\":\"Renamed\",\"amount\":7,\"startDate\":\"2026-01-01\",\"recurrence\":\"ONCE\",\"endDate\":\"2026-05-01\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Renamed")).andExpect(jsonPath("$.endDate").doesNotExist());
+        mvc.perform(authed(delete("/api/expenses/" + id))).andExpect(status().isNoContent());
+        mvc.perform(authed(delete("/api/expenses/" + id))).andExpect(status().isNotFound());
     }
 
     @Test

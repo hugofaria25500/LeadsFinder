@@ -23,10 +23,12 @@ public class CategoryService {
     private final CompanyRepository companies;
     private final CompanyNoteRepository notes;
     private final InspirationRepository inspirations;
+    private final ExpenseRepository expenseRepo;
 
     public CategoryService(CategoryRepository categories, CompanyRepository companies, CompanyNoteRepository notes,
-                           InspirationRepository inspirations) {
+                           InspirationRepository inspirations, ExpenseRepository expenseRepo) {
         this.inspirations = inspirations;
+        this.expenseRepo = expenseRepo;
         this.categories = categories;
         this.companies = companies;
         this.notes = notes;
@@ -61,6 +63,7 @@ public class CategoryService {
         Category category = get(id);
         List<Company> inside = companies.findByCategoryId(id);
         notes.deleteByCompanyIdIn(inside.stream().map(Company::getId).toList());
+        inside.forEach(c -> expenseRepo.findByCompanyId(c.getId()).forEach(e -> e.setCompanyId(null))); // keep the costs
         companies.deleteAll(inside);
         inspirations.deleteByCategoryId(id);
         categories.delete(category);

@@ -1,5 +1,6 @@
 package com.leadsfinder.crm;
 
+import com.leadsfinder.crm.Dtos.FinanceResponse;
 import com.leadsfinder.crm.Dtos.StatsResponse;
 import com.leadsfinder.crm.Dtos.SaleResponse;
 import java.util.List;
@@ -19,6 +20,11 @@ public class StatsController {
     @GetMapping("/api/stats")
     public StatsResponse stats() {
         return service.stats();
+    }
+
+    @GetMapping("/api/finance")
+    public FinanceResponse finance() {
+        return service.finance();
     }
 
     @GetMapping("/api/sales")
