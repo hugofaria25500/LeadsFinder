@@ -1,5 +1,5 @@
 // Small building blocks shared by every screen, so the whole app looks the same.
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
 import { Icon } from './icons'
 
 // ---------- Button ----------
@@ -50,8 +50,8 @@ export function Field({ label, error, required, children }: { label: string; err
 }
 
 // ---------- Layout pieces ----------
-export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
-  return <div className={`rounded-2xl bg-surface/90 shadow-lg shadow-black/20 ring-1 ring-white/[0.06] backdrop-blur ${className}`}>{children}</div>
+export function Card({ className = '', children, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div {...props} className={`rounded-2xl bg-surface/90 shadow-lg shadow-black/20 ring-1 ring-white/[0.06] backdrop-blur ${className}`}>{children}</div>
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: string; actions?: ReactNode }) {
