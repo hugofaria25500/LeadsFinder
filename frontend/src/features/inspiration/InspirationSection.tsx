@@ -44,7 +44,11 @@ export function InspirationSection({ categoryId }: { categoryId: number }) {
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {shown.map((i) => (
-                <Card key={i.id} className="flex flex-col overflow-hidden">
+                // The whole card opens the edit form; the link, "Ver mais" and "Apagar" stop the click so they keep their own job.
+                <Card key={i.id} role="button" tabIndex={0} aria-label={`Editar ${i.title}`}
+                  onClick={() => setEditing(i)}
+                  onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setEditing(i) } }}
+                  className="flex cursor-pointer flex-col overflow-hidden transition hover:ring-indigo-400/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                   {i.image ? (
                     <img src={i.image} alt="" className="h-40 w-full object-cover object-top" />
                   ) : (
@@ -53,19 +57,18 @@ export function InspirationSection({ categoryId }: { categoryId: number }) {
                   <div className="flex flex-1 flex-col gap-2 p-4">
                     <p className="font-medium text-slate-900">{i.title}</p>
                     {isSafeLink(i.url) ? (
-                      <a href={i.url} target="_blank" rel="noopener noreferrer" className="truncate text-sm text-indigo-400 hover:underline">{shortUrl(i.url)}</a>
+                      <a href={i.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="truncate text-sm text-indigo-400 hover:underline">{shortUrl(i.url)}</a>
                     ) : <span className="truncate text-sm text-slate-500">{i.url}</span>}
                     {/* Notes stay hidden until "Ver mais" is clicked. */}
                     {i.notes && expanded === i.id && <p className="whitespace-pre-wrap text-sm text-slate-500">{i.notes}</p>}
                     <div className="mt-auto flex items-center justify-end gap-2 pt-2">
                       {i.notes && (
-                        <button className="mr-auto text-xs text-indigo-400 hover:underline" onClick={() => setExpanded(expanded === i.id ? null : i.id)}>
+                        <button className="mr-auto text-xs text-indigo-400 hover:underline" onClick={(e) => { e.stopPropagation(); setExpanded(expanded === i.id ? null : i.id) }}>
                           {expanded === i.id ? 'Ver menos' : 'Ver mais informações'}
                         </button>
                       )}
-                      <Button variant="edit" size="sm" onClick={() => setEditing(i)}><Icon name="edit" className="h-3.5 w-3.5" /> Editar</Button>
                       <Button variant="danger" size="sm"
-                        onClick={() => window.confirm('Apagar esta inspiração?') && remove.mutate(i.id)}><Icon name="trash" className="h-3.5 w-3.5" /> Apagar</Button>
+                        onClick={(e) => { e.stopPropagation(); if (window.confirm('Apagar esta inspiração?')) remove.mutate(i.id) }}><Icon name="trash" className="h-3.5 w-3.5" /> Apagar</Button>
                     </div>
                   </div>
                 </Card>
