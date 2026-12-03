@@ -201,7 +201,7 @@ class CrmApiTest {
     }
 
     @Test
-    void statsAndWinsSummariseTheLeads() throws Exception {
+    void statsAndSalesSummariseTheLeads() throws Exception {
         long cat = newCategory("Clinics");
         long won = newCompany(cat, "\"name\":\"Won one\",\"potential\":8,\"website\":\"https://a.com\"");
         long lost = newCompany(cat, "\"name\":\"Lost one\",\"potential\":2");
@@ -220,9 +220,31 @@ class CrmApiTest {
                 .andExpect(jsonPath("$.perMonth[5].won").value(1))
                 .andExpect(jsonPath("$.potentialCounts[8]").value(1));
 
-        mvc.perform(authed(get("/api/wins"))).andExpect(jsonPath("$.length()").value(1))
+        mvc.perform(authed(get("/api/sales"))).andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].name").value("Won one")).andExpect(jsonPath("$[0].categoryName").value("Clinics"));
         mvc.perform(get("/api/stats")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void aSaleValueIsKeptOnlyWhileTheLeadIsWon() throws Exception {
+        long cat = newCategory("Clinics");
+        long id = newCompany(cat, "\"name\":\"Sold\",\"status\":\"WON\",\"saleValue\":1500.50");
+        mvc.perform(authed(get("/api/companies/" + id))).andExpect(jsonPath("$.saleValue").value(1500.5));
+        mvc.perform(authed(get("/api/sales"))).andExpect(jsonPath("$[0].saleValue").value(1500.5));
+
+        // not won: the value is ignored
+        long open = newCompany(cat, "\"name\":\"Open\",\"saleValue\":99");
+        mvc.perform(authed(get("/api/companies/" + open))).andExpect(jsonPath("$.saleValue").doesNotExist());
+
+        // moving a won lead back to another status forgets the value
+        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"LOST\"}")).andExpect(status().isOk());
+        mvc.perform(authed(get("/api/companies/" + id))).andExpect(jsonPath("$.saleValue").doesNotExist());
+
+        // invalid values are rejected
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"phone\":\"9\",\"leadDate\":\"2026-01-01\",\"status\":\"WON\",\"saleValue\":-5}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"phone\":\"9\",\"leadDate\":\"2026-01-01\",\"status\":\"WON\",\"saleValue\":1.234}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

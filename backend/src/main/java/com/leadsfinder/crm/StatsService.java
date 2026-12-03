@@ -3,7 +3,7 @@ package com.leadsfinder.crm;
 import com.leadsfinder.crm.Dtos.CategoryStat;
 import com.leadsfinder.crm.Dtos.MonthStat;
 import com.leadsfinder.crm.Dtos.StatsResponse;
-import com.leadsfinder.crm.Dtos.WinResponse;
+import com.leadsfinder.crm.Dtos.SaleResponse;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -61,17 +61,17 @@ public class StatsService {
                 byStatus, byCategory(all), perMonth(all), potentialCounts);
     }
 
-    /** Won leads, most recent win first. */
-    public List<WinResponse> wins() {
+    /** Won leads with what they were sold for, most recent sale first. */
+    public List<SaleResponse> sales() {
         Map<Long, Category> byId = categories.findAll().stream().collect(Collectors.toMap(Category::getId, c -> c));
         return companies.findAll().stream()
                 .filter(c -> c.getStatus() == CompanyStatus.WON)
                 .map(c -> {
                     Category cat = byId.get(c.getCategoryId());
-                    return new WinResponse(c.getId(), c.getName(), c.getContactName(), c.getPhone(), c.getPotential(),
+                    return new SaleResponse(c.getId(), c.getName(), c.getContactName(), c.getPhone(), c.getPotential(), Company.euros(c.getSaleCents()),
                             c.getCategoryId(), cat == null ? "" : cat.getName(), cat == null ? "slate" : cat.getColor(), wonAt(c));
                 })
-                .sorted(Comparator.comparing(WinResponse::wonAt).reversed())
+                .sorted(Comparator.comparing(SaleResponse::wonAt).reversed())
                 .toList();
     }
 

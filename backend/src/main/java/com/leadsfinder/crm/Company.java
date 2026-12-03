@@ -35,6 +35,8 @@ public class Company {
     private String website;
     private String location;      // free text, e.g. "Porto"
     private Integer potential;    // your own rating, 0 to 10 (null = not rated)
+    @Column(name = "sale_cents")
+    private Long saleCents;       // what a WON lead was sold for, in cents (null = not reported)
     @Column(length = 2000)
     private String notes;         // free-form notes about the lead
 
@@ -88,7 +90,15 @@ public class Company {
     public LocalDate getLeadDate() { return leadDate; }
     public void setLeadDate(LocalDate leadDate) { this.leadDate = leadDate; }
     public CompanyStatus getStatus() { return status; }
-    public void setStatus(CompanyStatus status) { this.status = status; }
+    /** A sale value only makes sense for a won lead, so moving to any other status forgets it. */
+    public void setStatus(CompanyStatus status) {
+        this.status = status;
+        if (status != CompanyStatus.WON) this.saleCents = null;
+    }
+    /** Cents -> euros for the API (null stays null). */
+    public static java.math.BigDecimal euros(Long cents) { return cents == null ? null : java.math.BigDecimal.valueOf(cents, 2); }
+    public Long getSaleCents() { return saleCents; }
+    public void setSaleCents(Long saleCents) { this.saleCents = saleCents; }
     public LocalDate getNextFollowUp() { return nextFollowUp; }
     public void setNextFollowUp(LocalDate nextFollowUp) { this.nextFollowUp = nextFollowUp; }
     public Instant getCreatedAt() { return createdAt; }

@@ -30,6 +30,20 @@ export function formatPhone(text: string): string {
 /** "https://www.clinica.pt/contactos" -> "clinica.pt/contactos" (short text to show in a table). */
 export const shortUrl = (url: string): string => url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
 
+/** 1500.5 -> "1500,50 €" (Portuguese format); null -> an en dash. */
+export const formatEuro = (value: number | null): string =>
+  value == null ? '–' : new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(value)
+
+/**
+ * What the user typed in the sale value box -> euros. Accepts "1500", "1 500,50" and "1500.5".
+ * Returns null for an empty box and NaN for text that is not a valid amount (max 8 digits, 2 decimals).
+ */
+export function parseEuros(text: string): number | null {
+  const t = text.trim().replace(/\s/g, '').replace(',', '.')
+  if (t === '') return null
+  return /^\d{1,8}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN
+}
+
 /** Up to two capital letters for an avatar: "Clínica do Sol" -> "CS". */
 export function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter((w) => /^\p{L}/u.test(w))

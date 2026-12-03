@@ -1,5 +1,7 @@
 package com.leadsfinder.crm;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -7,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -33,7 +36,7 @@ public final class Dtos {
     public record CategoryResponse(Long id, String name, String color, long companyCount, long openCount) {
     }
 
-    // ---------- statistics and wins ----------
+    // ---------- statistics and sales ----------
 
     /** One row of the "by category" table. */
     public record CategoryStat(Long id, String name, String color, long total, long open, long won, long lost) {
@@ -53,8 +56,8 @@ public final class Dtos {
                                 List<MonthStat> perMonth, long[] potentialCounts) {
     }
 
-    /** A won lead for the "Conquistas" page. wonAt = when its status became Won. */
-    public record WinResponse(Long id, String name, String contactName, String phone, Integer potential,
+    /** A won lead for the "Vendas" page. saleValue = what it was sold for (null = not reported); wonAt = when it became Won. */
+    public record SaleResponse(Long id, String name, String contactName, String phone, Integer potential, BigDecimal saleValue,
                               Long categoryId, String categoryName, String categoryColor, Instant wonAt) {
     }
 
@@ -86,6 +89,8 @@ public final class Dtos {
             @Size(max = 500) @Pattern(regexp = "^https?://.+", message = "must start with http:// or https://") String website,
             @Size(max = 200) String location,
             @Min(0) @Max(10) Integer potential,
+            // Sale value in euros, up to 8 digits and 2 decimals; only kept while the status is WON.
+            @DecimalMin("0") @Digits(integer = 8, fraction = 2) BigDecimal saleValue,
             @Size(max = 2000) String notes,
             @NotNull LocalDate leadDate,
             CompanyStatus status,
@@ -94,12 +99,12 @@ public final class Dtos {
 
     public record CompanyResponse(
             Long id, Long categoryId, String name, String contactName, String phone, String email, String website,
-            String location, Integer potential, String notes, LocalDate leadDate, CompanyStatus status, LocalDate nextFollowUp,
-            Instant createdAt, Instant updatedAt) {
+            String location, Integer potential, BigDecimal saleValue, String notes, LocalDate leadDate, CompanyStatus status,
+            LocalDate nextFollowUp, Instant createdAt, Instant updatedAt) {
 
         public static CompanyResponse from(Company c) {
             return new CompanyResponse(c.getId(), c.getCategoryId(), c.getName(), c.getContactName(), c.getPhone(),
-                    c.getEmail(), c.getWebsite(), c.getLocation(), c.getPotential(), c.getNotes(), c.getLeadDate(), c.getStatus(),
+                    c.getEmail(), c.getWebsite(), c.getLocation(), c.getPotential(), Company.euros(c.getSaleCents()), c.getNotes(), c.getLeadDate(), c.getStatus(),
                     c.getNextFollowUp(), c.getCreatedAt(), c.getUpdatedAt());
         }
     }

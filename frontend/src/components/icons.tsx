@@ -19,6 +19,7 @@ const PATHS = {
   trash: 'M4 7h16M10 11v6m4-6v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3',
   chart: 'M4 20V4m0 16h16M8 16v-5m4 5V8m4 8v-3',
   trophy: 'M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H4v1a3 3 0 0 0 4 3m8-4h4v1a3 3 0 0 1-4 3M12 14v4m-3 2h6',
+  euro: 'M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9',
   inbox: 'M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6Zm0 0h5l1 3h6l1-3h5',
 } as const
 

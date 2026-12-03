@@ -28,7 +28,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
   const { register, handleSubmit, reset, setValue, watch, formState: { errors, submitCount } } = useForm<CompanyFormInput, unknown, CompanyFormValues>({
     resolver: zodResolver(companyFormSchema),
     defaultValues: {
-      categoryId: String(categoryId), name: '', contactName: '', phone: '', email: '', website: '', location: '', potential: '',
+      categoryId: String(categoryId), name: '', contactName: '', phone: '', email: '', website: '', location: '', potential: '', saleValue: '',
       notes: '', leadDate: todayIso(), status: 'NEW', nextFollowUp: '', // new leads start dated today
     },
   })
@@ -42,7 +42,8 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
     if (!c || !fresh) return
     reset({
       categoryId: String(c.categoryId), name: c.name, contactName: c.contactName ?? '', phone: formatPhone(c.phone ?? ''),
-      email: c.email ?? '', website: c.website ?? '', location: c.location ?? '', potential: c.potential == null ? '' : String(c.potential), notes: c.notes ?? '',
+      email: c.email ?? '', website: c.website ?? '', location: c.location ?? '', potential: c.potential == null ? '' : String(c.potential),
+      saleValue: c.saleValue == null ? '' : String(c.saleValue).replace('.', ','), notes: c.notes ?? '',
       leadDate: c.leadDate, status: c.status, nextFollowUp: c.nextFollowUp ?? '',
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -115,6 +116,12 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
               <input type="date" className={fieldClass} {...register('nextFollowUp')} />
             </Field>
           </div>
+          {/* Only a won lead has something to report: how much it was sold for. */}
+          {watch('status') === 'WON' && (
+            <Field label="Valor da venda (€)" error={errors.saleValue?.message}>
+              <input inputMode="decimal" className={fieldClass} placeholder="Ex: 1500" maxLength={12} {...register('saleValue')} />
+            </Field>
+          )}
           <div>
             <span className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500">Potencial (a tua avaliação, 0 a 10)</span>
             <PotentialPicker value={watch('potential')} onChange={(v) => setValue('potential', v, { shouldDirty: true })} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatPhone, initials, isOverdue, shortUrl, todayIso } from './format'
+import { formatDate, formatEuro, formatPhone, parseEuros, initials, isOverdue, shortUrl, todayIso } from './format'
 import { avatarColor, describeNote } from './types'
 
 describe('format helpers', () => {
@@ -45,5 +45,21 @@ describe('lead display helpers', () => {
   it('makes the automatic status note readable', () => {
     expect(describeNote('Status: NEW → MEETING')).toBe('Estado: Novo → Reunião marcada')
     expect(describeNote('my own note')).toBe('my own note')
+  })
+})
+
+describe('money helpers', () => {
+  it('parses what people type', () => {
+    expect(parseEuros('1500')).toBe(1500)
+    expect(parseEuros('1 500,50')).toBe(1500.5)
+    expect(parseEuros('1500.5')).toBe(1500.5)
+    expect(parseEuros('  ')).toBeNull()
+    expect(parseEuros('abc')).toBeNaN()
+    expect(parseEuros('-5')).toBeNaN()
+    expect(parseEuros('1,234')).toBeNaN() // 3 decimals
+  })
+  it('formats euros the Portuguese way', () => {
+    expect(formatEuro(1500.5).replace(/\s/g, ' ')).toMatch(/^1\s?500,50 €$/)
+    expect(formatEuro(null)).toBe('–')
   })
 })
