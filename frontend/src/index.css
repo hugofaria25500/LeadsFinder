@@ -54,13 +54,50 @@ html {
   color-scheme: dark;
 }
 
-/* Page background: flat dark with two soft coloured glows at the top, fixed while scrolling. */
+/* Page background: flat dark, with two soft coloured glows at the top that drift slowly. */
 body {
   @apply bg-slate-50 font-sans text-slate-900 antialiased;
-  background-image:
-    radial-gradient(60rem 30rem at 15% -10%, rgb(99 102 241 / 0.14), transparent 60%),
-    radial-gradient(45rem 26rem at 95% -5%, rgb(139 92 246 / 0.10), transparent 60%);
-  background-attachment: fixed;
+}
+
+/*
+ * The glows are two fixed layers behind everything (z-index -1). Only `transform` is animated, which the browser
+ * does on the graphics card, so it costs almost nothing. `closest-side` fades out before the edge: no hard borders.
+ */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+}
+body::before { /* indigo, top left */
+  top: -22rem;
+  left: -8rem;
+  width: 70rem;
+  height: 44rem;
+  background: radial-gradient(closest-side, rgb(99 102 241 / 0.20), transparent);
+  animation: glow-left 18s ease-in-out infinite alternate;
+}
+body::after { /* violet, top right */
+  top: -20rem;
+  right: -14rem;
+  width: 56rem;
+  height: 40rem;
+  background: radial-gradient(closest-side, rgb(139 92 246 / 0.17), transparent);
+  animation: glow-right 23s ease-in-out infinite alternate; /* a different length, so the pair never repeats in step */
+}
+@keyframes glow-left {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(22rem, 4rem) scale(1.18); }
+}
+@keyframes glow-right {
+  from { transform: translate(0, 0) scale(1.1); }
+  to { transform: translate(-20rem, 6rem) scale(0.9); }
+}
+/* People who asked the system for less motion get the same glows, standing still. */
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none; }
 }
 
 /* Thin, quiet scrollbars. */
