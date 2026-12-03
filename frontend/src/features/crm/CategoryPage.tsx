@@ -8,7 +8,7 @@ import { ROUTES, categoryIdFromSlug } from '../../routes'
 import { changeStatus, deleteCategory, listCategories, listCompanies } from './api'
 import { CategoryDialog } from './CategoryDialog'
 import { CompanyDrawer } from './CompanyDrawer'
-import { formatDate, formatPhone, initials, isOverdue, shortUrl } from './format'
+import { formatDate, formatPhone, initials, isOverdue } from './format'
 import { StatusSelect } from './StatusSelect'
 import { COLOR_STYLE, STATUSES, STATUS_DOT, STATUS_LABEL, avatarColor, potentialStyle, type Company, type Status } from './types'
 
@@ -173,16 +173,12 @@ export function CategoryPage() {
       {(all.length > 0 || filtering) && (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[72rem] text-left text-sm">
+            <table className="w-full min-w-[46rem] text-left text-sm">
               <thead className="border-b border-white/5 bg-slate-50/60 text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-4 py-3.5 font-medium">Empresa</th>
-                  <th className="px-3 py-3.5 font-medium">Contacto</th>
                   <th className="px-3 py-3.5 font-medium">Telefone</th>
-                  <th className="px-3 py-3.5 font-medium">Email</th>
-                  <th className="px-3 py-3.5 font-medium">Website</th>
                   <th className="px-3 py-3.5 font-medium">Localização</th>
-                  <th className="px-3 py-3.5 font-medium">Data</th>
                   <th className="px-3 py-3.5 text-center font-medium">Potencial</th>
                   <th className="px-3 py-3.5 font-medium">Estado</th>
                   <th className="px-3 py-3.5 font-medium">Próx. contacto</th>
@@ -194,7 +190,7 @@ export function CategoryPage() {
                     onStatus={(status) => move.mutate({ id: c.id, status })} />
                 ))}
                 {visible.length === 0 && (
-                  <tr><td colSpan={10} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
                 )}
               </tbody>
             </table>
@@ -237,24 +233,17 @@ function Row({ lead: c, onOpen, onStatus }: { lead: Company; onOpen: () => void;
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold ${COLOR_STYLE[avatarColor(c.name)].soft}`}>
             {initials(c.name)}
           </span>
-          <span className="max-w-[14rem] truncate font-medium text-slate-900">{c.name}</span>
+          {/* The contact person sits under the name, so it needs no column of its own. */}
+          <span className="min-w-0">
+            <span className="block max-w-[16rem] truncate font-medium text-slate-900">{c.name}</span>
+            {c.contactName && <span className="block max-w-[16rem] truncate text-xs text-slate-500">{c.contactName}</span>}
+          </span>
         </div>
       </td>
-      <td className="px-3 py-3 text-slate-600">{c.contactName ?? dash}</td>
       <td className="px-3 py-3">
         {c.phone ? <a href={`tel:${c.phone.replace(/\s/g, '')}`} onClick={stop} className={`${linkClass} whitespace-nowrap`}>{formatPhone(c.phone)}</a> : dash}
       </td>
-      <td className="px-3 py-3">
-        {c.email ? <a href={`mailto:${c.email}`} onClick={stop} className={linkClass}>{c.email}</a> : dash}
-      </td>
-      <td className="px-3 py-3">
-        {/* Only http(s) addresses become links (the server enforces this too). */}
-        {c.website && /^https?:\/\//i.test(c.website)
-          ? <a href={c.website} target="_blank" rel="noopener noreferrer" onClick={stop} className={linkClass}>{shortUrl(c.website)}</a>
-          : dash}
-      </td>
       <td className="px-3 py-3 text-slate-600"><span className="block max-w-[10rem] truncate">{c.location ?? dash}</span></td>
-      <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatDate(c.leadDate)}</td>
       <td className="px-3 py-3 text-center">
         {c.potential == null ? dash : (
           <span className={`inline-block min-w-[3rem] rounded-full px-2.5 py-1 text-xs font-semibold ${potentialStyle(c.potential)}`}>{c.potential}/10</span>
