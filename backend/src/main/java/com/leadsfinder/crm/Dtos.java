@@ -40,13 +40,12 @@ public final class Dtos {
             @NotBlank @Size(max = 120) String title,
             // Only http(s) links, so a saved "javascript:" address can never become a clickable link.
             @NotBlank @Size(max = 500) @Pattern(regexp = "^https?://.+") String url,
-            @Size(max = 200) String tags,
             @Size(max = 1000) String notes,
             // Small preview picture as a data URL (the UI shrinks it first); only image types we render are accepted.
             @Size(max = 600000) @Pattern(regexp = "^(data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+)?$") String image) {
     }
 
-    public record InspirationResponse(Long id, Long categoryId, String title, String url, List<String> tags, String notes, String image,
+    public record InspirationResponse(Long id, Long categoryId, String title, String url, String notes, String image,
                                       Instant createdAt) {
     }
 

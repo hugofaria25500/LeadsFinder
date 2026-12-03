@@ -203,17 +203,16 @@ class CrmApiTest {
     @Test
     void inspirationsCanBeSavedListedEditedAndDeleted() throws Exception {
         long cat = newCategory("Sites");
-        String body = "{\"categoryId\":" + cat + ",\"title\":\"Nice site\",\"url\":\"https://example.com\",\"tags\":\" Restaurante, minimalista,RESTAURANTE,\","
+        String body = "{\"categoryId\":" + cat + ",\"title\":\"Nice site\",\"url\":\"https://example.com\","
                 + "\"image\":\"data:image/png;base64,iVBORw0KGgo=\"}";
         String created = mvc.perform(json(post("/api/inspirations"), body)).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.tags.length()").value(2)).andExpect(jsonPath("$.tags[0]").value("restaurante"))
                 .andReturn().getResponse().getContentAsString();
         long id = idOf(created);
 
         mvc.perform(authed(get("/api/inspirations?categoryId=" + cat))).andExpect(jsonPath("$.length()").value(1));
         mvc.perform(authed(get("/api/inspirations?categoryId=" + (cat + 1000)))).andExpect(jsonPath("$.length()").value(0));
         mvc.perform(json(put("/api/inspirations/" + id), "{\"categoryId\":" + cat + ",\"title\":\"Renamed\",\"url\":\"http://example.org\"}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Renamed")).andExpect(jsonPath("$.tags.length()").value(0));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Renamed"));
         mvc.perform(authed(delete("/api/inspirations/" + id))).andExpect(status().isNoContent());
         mvc.perform(authed(delete("/api/inspirations/" + id))).andExpect(status().isNotFound());
     }
