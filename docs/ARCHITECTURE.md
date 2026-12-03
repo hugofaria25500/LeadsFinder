@@ -14,7 +14,7 @@ A single Java process is both the web server and the API.
 optional: contact person, website, notes, next contact; status NEW / CONTACTED / NO_ANSWER / MEETING / PROPOSAL / NEGOTIATION / WON / LOST)
 → `company_notes` (your history entries + automatic "status changed" lines). The UI calls them "leads"; the code keeps the
 name `Company`. Migrations V1–V5 belong to the earlier lead-finder design; V6 drops those tables; V7 turns "opportunity" into "notes", removes the value and adds the lead date.
-`inspirations` (V10; title, http(s) address, tags, notes, preview picture) is the gallery of sites you like; each belongs to a category (V11) and shows in that category's "Inspiração" tab (`?tab=inspiracao`), and goes when the category is deleted. The picture is shrunk in the browser to a small JPEG and stored inline as a validated `data:image/...` URL; nothing is fetched from the internet. It is not tied to single leads yet; it is meant to feed the future per-lead project tracking.
+`inspirations` (V10; title, http(s) address, notes, preview picture; V12 dropped the tags) is the gallery of sites you like; each belongs to a category (V11) and shows in that category's "Inspiração" tab (`?tab=inspiracao`), and goes when the category is deleted. The picture is shrunk in the browser to a small JPEG and stored inline as a validated `data:image/...` URL; nothing is fetched from the internet. It is not tied to single leads yet; it is meant to feed the future per-lead project tracking.
 
 ## Backend packages (`com.leadsfinder.*`)
 | Package | Purpose |

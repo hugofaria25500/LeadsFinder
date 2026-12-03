@@ -3,9 +3,7 @@ package com.leadsfinder.crm;
 import com.leadsfinder.crm.Dtos.InspirationRequest;
 import com.leadsfinder.crm.Dtos.InspirationResponse;
 import com.leadsfinder.web.NotFoundException;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,28 +47,16 @@ public class InspirationService {
         i.setCategoryId(r.categoryId());
         i.setTitle(r.title().trim());
         i.setUrl(r.url().trim());
-        i.setTags(normaliseTags(r.tags()));
         i.setNotes(blankToNull(r.notes()));
         i.setImage(blankToNull(r.image()));
     }
 
-    /** "Restaurante, Minimalista,,restaurante" -> "restaurante,minimalista" (trimmed, lower case, no empties, no repeats). */
-    static String normaliseTags(String raw) {
-        if (raw == null) return "";
-        return Arrays.stream(raw.split(","))
-                .map(t -> t.trim().toLowerCase())
-                .filter(t -> !t.isEmpty())
-                .distinct()
-                .collect(Collectors.joining(","));
-    }
-
-    private static String blankToNull(String s) {
+        private static String blankToNull(String s) {
         return s == null || s.isBlank() ? null : s.trim();
     }
 
     private InspirationResponse toResponse(Inspiration i) {
         return new InspirationResponse(i.getId(), i.getCategoryId(), i.getTitle(), i.getUrl(),
-                i.getTags().isEmpty() ? List.of() : List.of(i.getTags().split(",")),
                 i.getNotes(), i.getImage(), i.getCreatedAt());
     }
 }

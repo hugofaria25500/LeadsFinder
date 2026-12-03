@@ -12,7 +12,6 @@ export function InspirationDialog({ categoryId, existing, onClose }: { categoryI
   const fileInput = useRef<HTMLInputElement>(null)
   const [title, setTitle] = useState(existing?.title ?? '')
   const [url, setUrl] = useState(existing?.url ?? '')
-  const [tags, setTags] = useState(existing?.tags.join(', ') ?? '')
   const [notes, setNotes] = useState(existing?.notes ?? '')
   const [image, setImage] = useState(existing?.image ?? '')
   const [imageError, setImageError] = useState('')
@@ -22,7 +21,7 @@ export function InspirationDialog({ categoryId, existing, onClose }: { categoryI
   const valid = title.trim() !== '' && url.trim() !== ''
 
   const save = useMutation({
-    mutationFn: () => saveInspiration(existing?.id ?? null, { categoryId, title: title.trim(), url: fullUrl, tags, notes, image }),
+    mutationFn: () => saveInspiration(existing?.id ?? null, { categoryId, title: title.trim(), url: fullUrl, notes, image }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['inspirations'] }); onClose() },
   })
 
@@ -46,10 +45,6 @@ export function InspirationDialog({ categoryId, existing, onClose }: { categoryI
         </Field>
         <Field label="Endereço" required>
           <input className={fieldClass} maxLength={500} placeholder="exemplo.com" value={url} onChange={(e) => setUrl(e.target.value)} />
-        </Field>
-        <Field label="Etiquetas">
-          <input className={fieldClass} maxLength={200} placeholder="restaurante, minimalista, escuro"
-            value={tags} onChange={(e) => setTags(e.target.value)} />
         </Field>
         <Field label="Notas">
           <textarea className={fieldClass} rows={3} maxLength={1000} placeholder="O que gostas neste site?"

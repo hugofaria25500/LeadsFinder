@@ -26,10 +26,6 @@ public class Inspiration {
     @Column(nullable = false)
     private String url;
 
-    /** Comma separated, lower case, e.g. "restaurante,minimalista". */
-    @Column(nullable = false)
-    private String tags = "";
-
     private String notes;
 
     /** Small preview picture as a data URL; null when none. */
@@ -47,8 +43,6 @@ public class Inspiration {
     public void setTitle(String title) { this.title = title; }
     public String getUrl() { return url; }
     public void setUrl(String url) { this.url = url; }
-    public String getTags() { return tags; }
-    public void setTags(String tags) { this.tags = tags; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
     public String getImage() { return image; }
