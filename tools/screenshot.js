@@ -49,7 +49,11 @@ const api = (p, body) =>
 /** Sample data: one category with leads in every state worth looking at (overdue, rated, unrated, no website...). */
 async function seed() {
   const category = await (await api('/api/categories', { name: 'Clínicas', color: 'teal' })).json()
-  await api('/api/categories', { name: 'Restaurantes', color: 'amber' })
+  const restaurants = await (await api('/api/categories', { name: 'Restaurantes', color: 'amber' })).json()
+  // One lead per potential value 0-10, to check the whole colour scale at once.
+  for (let potential = 0; potential <= 10; potential++) {
+    await api('/api/companies', { categoryId: restaurants.id, name: `Restaurante ${potential}`, phone: '912000000', leadDate: '2026-12-01', status: 'NEW', potential })
+  }
   const leads = [
     ['Clínica Sol', 'Maria Costa', '912345678', 'maria@clinicasol.pt', 'https://www.clinicasol.pt', 'Porto', 8, '2026-11-20', 'CONTACTED', '2026-11-25', 'Site desatualizado'],
     ['Dental Lua', 'João Pires', '961222333', 'geral@dentallua.pt', null, 'Braga', 5, '2026-11-28', 'NEW', null, null],
