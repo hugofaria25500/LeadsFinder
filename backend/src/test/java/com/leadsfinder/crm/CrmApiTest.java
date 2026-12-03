@@ -27,9 +27,11 @@ class CrmApiTest {
     @Autowired CategoryRepository categories;
     @Autowired InspirationRepository inspirations;
     @Autowired ExpenseRepository expenses;
+    @Autowired DomainRepository domains;
 
     @BeforeEach
     void clean() {
+        domains.deleteAll();
         expenses.deleteAll();
         inspirations.deleteAll();
         notes.deleteAll();
@@ -271,6 +273,53 @@ class CrmApiTest {
         mvc.perform(authed(delete("/api/companies/" + sold))).andExpect(status().isNoContent());
         mvc.perform(authed(get("/api/expenses"))).andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[?(@.name=='Domain')].companyId[0]").doesNotExist());
+    }
+
+    @Test
+    void domainsAreStoredNormalisedRenewedAndCountedAsCosts() throws Exception {
+        long cat = newCategory("Clinics");
+        long client = newCompany(cat, "\"name\":\"Client\",\"status\":\"WON\",\"saleValue\":1000");
+        String today = java.time.LocalDate.now().toString();
+        String nextYear = java.time.LocalDate.now().plusYears(1).toString();
+
+        String body = "{\"name\":\" WWW.ClinicaSol.PT \",\"companyId\":" + client + ",\"registrar\":\"Registo\",\"registeredOn\":\"" + today
+                + "\",\"expiresOn\":\"" + nextYear + "\",\"annualCost\":14.5}";
+        String created = mvc.perform(json(post("/api/domains"), body)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("clinicasol.pt")).andExpect(jsonPath("$.companyName").value("Client"))
+                .andExpect(jsonPath("$.daysLeft").value(org.hamcrest.Matchers.greaterThanOrEqualTo(364)))
+                .andReturn().getResponse().getContentAsString();
+        long id = idOf(created);
+
+        // the yearly cost shows in the finance numbers and in the client's sale
+        mvc.perform(authed(get("/api/finance"))).andExpect(jsonPath("$.costs").value(14.5));
+        mvc.perform(authed(get("/api/sales"))).andExpect(jsonPath("$[0].costs").value(14.5));
+
+        // same name again is refused (even in other letters); a renewal moves the expiry one year
+        mvc.perform(json(post("/api/domains"), body.replace("ClinicaSol", "clinicasol"))).andExpect(status().isBadRequest());
+        mvc.perform(authed(post("/api/domains/" + id + "/renew"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.expiresOn").value(java.time.LocalDate.now().plusYears(2).toString()));
+
+        mvc.perform(authed(get("/api/domains"))).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(authed(delete("/api/domains/" + id))).andExpect(status().isNoContent());
+        mvc.perform(authed(delete("/api/domains/" + id))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void domainsAreValidatedAndSurviveTheirClient() throws Exception {
+        String dates = "\"registeredOn\":\"2026-01-01\",\"expiresOn\":\"2027-01-01\"";
+        mvc.perform(json(post("/api/domains"), "{\"name\":\"not a domain\"," + dates + "}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/domains"), "{\"name\":\"nodot\"," + dates + "}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/domains"), "{\"name\":\"a.pt\",\"registeredOn\":\"2026-01-01\",\"expiresOn\":\"2026-01-01\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/domains"), "{\"name\":\"a.pt\"," + dates + ",\"annualCost\":-1}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/domains"), "{\"name\":\"a.pt\"," + dates + ",\"companyId\":99999}")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/domains").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
+
+        long cat = newCategory("Clinics");
+        long client = newCompany(cat, "\"name\":\"Client\"");
+        mvc.perform(json(post("/api/domains"), "{\"name\":\"keep.pt\"," + dates + ",\"companyId\":" + client + "}")).andExpect(status().isCreated());
+        mvc.perform(authed(delete("/api/companies/" + client))).andExpect(status().isNoContent());
+        mvc.perform(authed(get("/api/domains"))).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].companyId").doesNotExist());
     }
 
     @Test

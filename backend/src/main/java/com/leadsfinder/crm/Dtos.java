@@ -62,6 +62,22 @@ public final class Dtos {
                               Long categoryId, String categoryName, String categoryColor, Instant wonAt) {
     }
 
+    // ---------- domains ----------
+
+    public record DomainRequest(
+            @NotBlank @Size(max = 253) String name,
+            Long companyId,                       // the client (a won lead), optional
+            @Size(max = 100) String registrar,
+            @NotNull LocalDate registeredOn,
+            @NotNull LocalDate expiresOn,
+            @DecimalMin("0") @Digits(integer = 8, fraction = 2) BigDecimal annualCost) {
+    }
+
+    /** daysLeft = days until the expiry (negative once it has expired). */
+    public record DomainResponse(Long id, String name, Long companyId, String companyName, String registrar,
+                                 LocalDate registeredOn, LocalDate expiresOn, BigDecimal annualCost, long daysLeft) {
+    }
+
     // ---------- expenses and finance ----------
 
     public record ExpenseRequest(

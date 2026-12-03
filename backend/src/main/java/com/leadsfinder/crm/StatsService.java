@@ -32,10 +32,12 @@ public class StatsService {
     private final CategoryRepository categories;
     private final CompanyNoteRepository notes;
     private final ExpenseRepository expenses;
+    private final DomainRepository domains;
 
     public StatsService(CompanyRepository companies, CategoryRepository categories, CompanyNoteRepository notes,
-                        ExpenseRepository expenses) {
+                        ExpenseRepository expenses, DomainRepository domains) {
         this.expenses = expenses;
+        this.domains = domains;
         this.companies = companies;
         this.categories = categories;
         this.notes = notes;
@@ -71,7 +73,7 @@ public class StatsService {
         Map<Long, Category> byId = categories.findAll().stream().collect(Collectors.toMap(Category::getId, c -> c));
         YearMonth now = YearMonth.now();
         // Costs tied to each lead, added up to today.
-        Map<Long, Long> costsByLead = expenses.findAll().stream().filter(e -> e.getCompanyId() != null)
+        Map<Long, Long> costsByLead = allCosts().stream().filter(e -> e.getCompanyId() != null)
                 .collect(Collectors.groupingBy(Expense::getCompanyId, Collectors.summingLong(e -> e.spentUpTo(now))));
         return companies.findAll().stream()
                 .filter(c -> c.getStatus() == CompanyStatus.WON)
@@ -84,12 +86,19 @@ public class StatsService {
                 .toList();
     }
 
+    /** The costs you typed in plus the yearly cost of every domain, all treated the same way. */
+    private List<Expense> allCosts() {
+        List<Expense> all = new java.util.ArrayList<>(expenses.findAll());
+        domains.findAll().stream().map(Domain::asYearlyCost).filter(java.util.Objects::nonNull).forEach(all::add);
+        return all;
+    }
+
     /** Money in and out: totals so far, the recurring bill right now, and the last six months side by side. */
     public FinanceResponse finance() {
         YearMonth now = YearMonth.now();
         ZoneId zone = ZoneId.systemDefault();
         List<Company> won = companies.findAll().stream().filter(c -> c.getStatus() == CompanyStatus.WON && c.getSaleCents() != null).toList();
-        List<Expense> costs = expenses.findAll();
+        List<Expense> costs = allCosts();
 
         long revenue = won.stream().mapToLong(Company::getSaleCents).sum();
         long spent = costs.stream().mapToLong(e -> e.spentUpTo(now)).sum();

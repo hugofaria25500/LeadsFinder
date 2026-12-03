@@ -29,10 +29,12 @@ public class CompanyService {
     private final CompanyNoteRepository notes;
     private final CategoryService categories;
     private final ExpenseRepository expenses;
+    private final DomainRepository domains;
 
     public CompanyService(CompanyRepository companies, CompanyNoteRepository notes, CategoryService categories,
-                          ExpenseRepository expenses) {
+                          ExpenseRepository expenses, DomainRepository domains) {
         this.expenses = expenses;
+        this.domains = domains;
         this.companies = companies;
         this.notes = notes;
         this.categories = categories;
@@ -82,6 +84,7 @@ public class CompanyService {
     /** The costs stay (money was still spent) but no longer point at a lead that is gone. */
     private void unlinkExpenses(Long companyId) {
         expenses.findByCompanyId(companyId).forEach(e -> e.setCompanyId(null));
+        domains.findByCompanyId(companyId).forEach(d -> d.setCompanyId(null));
     }
 
     public void delete(Long id) {
