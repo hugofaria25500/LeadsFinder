@@ -59,7 +59,6 @@ export function Layout() {
         </div>
 
         <div className="space-y-0.5 border-t border-white/5 pt-3">
-          <NavLink to={ROUTES.inspiration} className={linkClass}><Icon name="image" /> Inspiração</NavLink>
           <NavLink to={ROUTES.data} className={linkClass}><Icon name="database" /> Dados e cópias</NavLink>
           {isInstalledApp() && (
             <button disabled={quit.isPending} onClick={() => window.confirm('Fechar o LeadsFinder?') && quit.mutate()}

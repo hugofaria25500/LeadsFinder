@@ -3,6 +3,7 @@ import { useDeferredValue, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Icon } from '../../components/icons'
 import { Button, Card, EmptyState, PageHeader, fieldClass } from '../../components/ui'
+import { InspirationSection } from '../inspiration/InspirationSection'
 import { ROUTES, categoryIdFromSlug } from '../../routes'
 import { changeStatus, deleteCategory, listCategories, listCompanies } from './api'
 import { CategoryDialog } from './CategoryDialog'
@@ -31,6 +32,9 @@ export function CategoryPage() {
   const [params, setParams] = useSearchParams()
   const open = params.get('lead')
   const target = open === 'nova' ? 'new' : open && Number(open) ? Number(open) : null
+  // Two tabs per category: the leads (default) and the inspiration gallery (?tab=inspiracao).
+  const tab = params.get('tab') === 'inspiracao' ? 'inspiracao' : 'leads'
+  const setTab = (t: 'leads' | 'inspiracao') => setParams(t === 'leads' ? {} : { tab: t }, { replace: true })
   const setOpen = (value: string | null) => setParams(value ? { lead: value } : {}, { replace: true })
 
   // Filters
@@ -98,11 +102,22 @@ export function CategoryPage() {
               onClick={() => window.confirm(`Apagar "${category.name}" e todas as suas leads?`) && remove.mutate()}>
               Apagar
             </Button>
-            <Button variant="primary" onClick={() => setOpen('nova')}><Icon name="plus" /> Nova lead</Button>
+            {tab === 'leads' && <Button variant="primary" onClick={() => setOpen('nova')}><Icon name="plus" /> Nova lead</Button>}
           </>
         }
       />
 
+      <div className="mb-5 flex gap-1 border-b border-white/5">
+        {([['leads', 'Leads', 'user'], ['inspiracao', 'Inspiração', 'image']] as const).map(([key, label, icon]) => (
+          <button key={key} onClick={() => setTab(key)}
+            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+              tab === key ? 'border-indigo-400 text-indigo-300' : 'border-transparent text-slate-500 hover:text-slate-900'}`}>
+            <Icon name={icon} className="h-4 w-4" /> {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'inspiracao' ? <InspirationSection categoryId={categoryId} /> : (<>
       {/* Filters: search, lead date range, "to contact" toggle, sorting */}
       <Card className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-3 p-4">
         <div className="relative min-w-[16rem] flex-1">
@@ -189,6 +204,7 @@ export function CategoryPage() {
       {companies.data && companies.data.total > companies.data.items.length && (
         <p className="mt-3 text-xs text-slate-400">A mostrar as primeiras {companies.data.items.length} de {companies.data.total}. Usa os filtros para afinar.</p>
       )}
+      </>)}
 
       {target !== null && <CompanyDrawer target={target} categoryId={categoryId} onClose={() => setOpen(null)} />}
       {editing && <CategoryDialog existing={category} onClose={() => setEditing(false)} />}

@@ -6,7 +6,7 @@ import { shrinkImage } from './image'
 import type { Inspiration } from './types'
 
 /** Add (existing = undefined) or edit a saved website. The preview picture can be pasted (Ctrl+V) or chosen. */
-export function InspirationDialog({ existing, onClose }: { existing?: Inspiration; onClose: () => void }) {
+export function InspirationDialog({ categoryId, existing, onClose }: { categoryId: number; existing?: Inspiration; onClose: () => void }) {
   const queryClient = useQueryClient()
   const fileInput = useRef<HTMLInputElement>(null)
   const [title, setTitle] = useState(existing?.title ?? '')
@@ -21,7 +21,7 @@ export function InspirationDialog({ existing, onClose }: { existing?: Inspiratio
   const valid = title.trim() !== '' && url.trim() !== ''
 
   const save = useMutation({
-    mutationFn: () => saveInspiration(existing?.id ?? null, { title: title.trim(), url: fullUrl, tags, notes, image }),
+    mutationFn: () => saveInspiration(existing?.id ?? null, { categoryId, title: title.trim(), url: fullUrl, tags, notes, image }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['inspirations'] }); onClose() },
   })
 

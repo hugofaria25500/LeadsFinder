@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { allTags, filterInspirations, isSafeLink, type Inspiration } from './types'
 
 const make = (id: number, title: string, tags: string[], notes: string | null = null): Inspiration =>
-  ({ id, title, url: `https://site${id}.com`, tags, notes, image: null, createdAt: '2026-01-01T00:00:00Z' })
+  ({ id, categoryId: 1, title, url: `https://site${id}.com`, tags, notes, image: null, createdAt: '2026-01-01T00:00:00Z' })
 
 const items = [make(1, 'Padaria', ['restaurante', 'minimalista']), make(2, 'Clínica', ['saude', 'minimalista'], 'hero grande'), make(3, 'Bar', ['restaurante'])]
 
