@@ -146,7 +146,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
           {companyId && (
             <Button type="button" variant="danger" className="ml-auto" disabled={remove.isPending}
               onClick={() => window.confirm('Apagar esta lead e o seu histórico?') && remove.mutate()}>
-              Apagar
+              <Icon name="trash" /> Apagar
             </Button>
           )}
         </div>
@@ -211,11 +211,10 @@ function Timeline({ companyId }: { companyId: number }) {
         </h3>
         {/* Only offered when there is something to clear; asks first because it cannot be undone. */}
         {!!notes.data?.length && (
-          <button type="button" disabled={clear.isPending}
-            onClick={() => window.confirm('Limpar todo o histórico desta lead? Não dá para desfazer.') && clear.mutate()}
-            className="text-xs text-slate-400 transition hover:text-rose-500 disabled:opacity-50">
-            Limpar histórico
-          </button>
+          <Button type="button" variant="danger" size="sm" disabled={clear.isPending}
+            onClick={() => window.confirm('Limpar todo o histórico desta lead? Não dá para desfazer.') && clear.mutate()}>
+            <Icon name="trash" className="h-3.5 w-3.5" /> Limpar histórico
+          </Button>
         )}
       </div>
       <form className="mb-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) add.mutate() }}>
@@ -232,7 +231,9 @@ function Timeline({ companyId }: { companyId: number }) {
             <p className="mt-1 flex justify-between text-xs text-slate-400">
               {formatDateTime(n.createdAt)}
               {!n.automatic && (
-                <button className="text-slate-400 hover:text-rose-600" onClick={() => remove.mutate(n.id)}>Apagar</button>
+                <Button type="button" variant="danger" size="sm" onClick={() => remove.mutate(n.id)}>
+                  <Icon name="trash" className="h-3.5 w-3.5" /> Apagar
+                </Button>
               )}
             </p>
           </li>

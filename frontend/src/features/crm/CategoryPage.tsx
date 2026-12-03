@@ -97,10 +97,10 @@ export function CategoryPage() {
         subtitle={`${category.companyCount} ${category.companyCount === 1 ? 'lead' : 'leads'} · ${category.openCount} em aberto`}
         actions={
           <>
-            <Button variant="ghost" onClick={() => setEditing(true)}>Editar</Button>
-            <Button variant="ghost" className="text-rose-500 hover:bg-rose-50"
+            <Button variant="edit" onClick={() => setEditing(true)}><Icon name="edit" /> Editar</Button>
+            <Button variant="danger"
               onClick={() => window.confirm(`Apagar "${category.name}" e todas as suas leads?`) && remove.mutate()}>
-              Apagar
+              <Icon name="trash" /> Apagar
             </Button>
             {tab === 'leads' && <Button variant="primary" onClick={() => setOpen('nova')}><Icon name="plus" /> Nova lead</Button>}
           </>

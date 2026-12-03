@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type ClipboardEvent } from 'react'
+import { Icon } from '../../components/icons'
 import { Button, Field, Modal, fieldClass } from '../../components/ui'
 import { saveInspiration } from './api'
 import { shrinkImage } from './image'
@@ -60,7 +61,9 @@ export function InspirationDialog({ categoryId, existing, onClose }: { categoryI
           {image ? (
             <div className="relative">
               <img src={image} alt="" className="max-h-44 w-full rounded-lg object-cover object-top ring-1 ring-white/10" />
-              <Button type="button" className="absolute right-2 top-2" onClick={() => setImage('')}>Remover</Button>
+              <Button type="button" variant="danger" size="sm" className="absolute right-2 top-2" onClick={() => setImage('')}>
+                <Icon name="trash" className="h-3.5 w-3.5" /> Remover
+              </Button>
             </div>
           ) : (
             <button type="button" onClick={() => fileInput.current?.click()}

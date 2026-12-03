@@ -7,18 +7,21 @@ const VARIANTS = {
   primary: 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-lg shadow-indigo-950/40 ring-1 ring-inset ring-white/10 hover:from-indigo-400 hover:to-indigo-500',
   secondary: 'bg-surface text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-100',
   ghost: 'text-slate-600 hover:bg-slate-100',
-  danger: 'bg-surface text-rose-600 ring-1 ring-inset ring-rose-200 hover:bg-rose-50',
+  // Edit and delete have their own tinted background so they are easy to spot; use them with an icon.
+  edit: 'bg-indigo-500/15 text-indigo-300 ring-1 ring-inset ring-indigo-400/30 hover:bg-indigo-500/25',
+  danger: 'bg-rose-500/15 text-rose-400 ring-1 ring-inset ring-rose-400/30 hover:bg-rose-500/25',
 } as const
 
 export function Button({
   variant = 'secondary',
+  size = 'md',
   className = '',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof VARIANTS }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof VARIANTS; size?: 'md' | 'sm' }) {
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition
+      className={`inline-flex items-center justify-center rounded-lg font-medium transition ${size === 'sm' ? 'gap-1.5 px-2.5 py-1 text-xs' : 'gap-2 px-3.5 py-2 text-sm'}
         focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface
         disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
     />

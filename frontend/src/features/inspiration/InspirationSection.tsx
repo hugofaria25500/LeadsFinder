@@ -73,10 +73,10 @@ export function InspirationSection({ categoryId }: { categoryId: number }) {
                         <button key={t} onClick={() => setTag(t)} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600 hover:text-slate-900">{t}</button>
                       ))}
                     </div>
-                    <div className="mt-auto flex justify-end gap-3 pt-2 text-xs">
-                      <button className="text-slate-400 hover:text-slate-900" onClick={() => setEditing(i)}>Editar</button>
-                      <button className="text-slate-400 hover:text-rose-500"
-                        onClick={() => window.confirm('Apagar esta inspiração?') && remove.mutate(i.id)}>Apagar</button>
+                    <div className="mt-auto flex justify-end gap-2 pt-2">
+                      <Button variant="edit" size="sm" onClick={() => setEditing(i)}><Icon name="edit" className="h-3.5 w-3.5" /> Editar</Button>
+                      <Button variant="danger" size="sm"
+                        onClick={() => window.confirm('Apagar esta inspiração?') && remove.mutate(i.id)}><Icon name="trash" className="h-3.5 w-3.5" /> Apagar</Button>
                     </div>
                   </div>
                 </Card>
