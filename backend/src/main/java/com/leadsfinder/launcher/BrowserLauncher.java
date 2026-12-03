@@ -34,6 +34,6 @@ public class BrowserLauncher implements ApplicationRunner {
     /** Forget this instance when the app stops, so the next start does not find a stale file. */
     @PreDestroy
     void cleanUp() {
-        RunningInstance.delete(dbFile);
+        RunningInstance.delete(dbFile, token.value());
     }
 }

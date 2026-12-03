@@ -29,9 +29,16 @@ public final class RunningInstance {
         Files.writeString(fileFor(dbFile), port + "\n" + token + "\n");
     }
 
-    public static void delete(Path dbFile) {
+    /**
+     * Forgets this instance, but only if the file still describes THIS instance (same token). A second copy that
+     * failed to start (port already in use) must not delete the file of the healthy server that is running.
+     */
+    public static void delete(Path dbFile, String ownToken) {
         try {
-            Files.deleteIfExists(fileFor(dbFile));
+            Path file = fileFor(dbFile);
+            if (!Files.exists(file)) return;
+            List<String> lines = Files.readAllLines(file);
+            if (lines.size() >= 2 && lines.get(1).trim().equals(ownToken)) Files.deleteIfExists(file);
         } catch (IOException ignored) {
             // nothing useful to do while shutting down
         }
