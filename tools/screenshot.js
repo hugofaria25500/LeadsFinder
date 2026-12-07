@@ -39,9 +39,9 @@ function findJar() {
   return jar ? path.join(dir, jar) : null
 }
 
-const api = (p, body) =>
+const api = (p, body, method = body ? 'POST' : 'GET') =>
   fetch(`http://127.0.0.1:${PORT}${p}`, {
-    method: body ? 'POST' : 'GET',
+    method,
     headers: { 'X-Api-Token': TOKEN, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   })
@@ -79,6 +79,16 @@ async function seed() {
   await api('/api/domains', { name: 'sorrisoperfeito.pt', registeredOn: ago(5), expiresOn: inDays(-5), annualCost: 12 })
   await api('/api/domains', { name: 'dentistanorte.com', companyId: 19, registrar: 'GoDaddy', registeredOn: inDays(-165), expiresOn: inDays(200), annualCost: 18.99 })
   // A few inspirations (no pictures: the gallery shows a globe placeholder).
+  // Projects: one in progress, one late, one not started.
+  const steps = ['Briefing', 'Design', 'Desenvolvimento', 'Revisão com o cliente', 'Publicação']
+  const project = async (body, done) => {
+    const p = await (await api('/api/projects', { ...body, steps })).json()
+    for (const task of p.tasks.slice(0, done)) await api(`/api/projects/${p.id}/tasks/${task.id}`, { done: true }, 'PATCH')
+  }
+  await project({ name: 'Site Clínica Aurora', companyId: 18, deadline: inDays(20), notes: 'Quer marcações online.' }, 2)
+  await project({ name: 'Loja Dentista Norte', companyId: 19, deadline: inDays(-3) }, 4)
+  await project({ name: 'Menu do Restaurante 7', companyId: 8 }, 0)
+
   await api('/api/inspirations', { categoryId: category.id, title: 'Padaria com hero grande', url: 'https://example.com', notes: 'Gosto do topo com foto a ecrã inteiro.' })
   await api('/api/inspirations', { categoryId: category.id, title: 'Clínica moderna', url: 'https://example.org' })
 }

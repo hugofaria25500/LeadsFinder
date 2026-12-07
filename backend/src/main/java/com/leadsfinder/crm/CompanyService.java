@@ -30,11 +30,14 @@ public class CompanyService {
     private final CategoryService categories;
     private final ExpenseRepository expenses;
     private final DomainRepository domains;
+    private final ProjectRepository projects;
 
     public CompanyService(CompanyRepository companies, CompanyNoteRepository notes, CategoryService categories,
-                          ExpenseRepository expenses, DomainRepository domains) {
+                          ExpenseRepository expenses, DomainRepository domains,
+                          ProjectRepository projects) {
         this.expenses = expenses;
         this.domains = domains;
+        this.projects = projects;
         this.companies = companies;
         this.notes = notes;
         this.categories = categories;
@@ -85,6 +88,7 @@ public class CompanyService {
     private void unlinkExpenses(Long companyId) {
         expenses.findByCompanyId(companyId).forEach(e -> e.setCompanyId(null));
         domains.findByCompanyId(companyId).forEach(d -> d.setCompanyId(null));
+        projects.findByCompanyId(companyId).forEach(p -> p.setCompanyId(null));
     }
 
     public void delete(Long id) {

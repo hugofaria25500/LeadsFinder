@@ -28,9 +28,13 @@ class CrmApiTest {
     @Autowired InspirationRepository inspirations;
     @Autowired ExpenseRepository expenses;
     @Autowired DomainRepository domains;
+    @Autowired ProjectRepository projects;
+    @Autowired ProjectTaskRepository projectTasks;
 
     @BeforeEach
     void clean() {
+        projectTasks.deleteAll();
+        projects.deleteAll();
         domains.deleteAll();
         expenses.deleteAll();
         inspirations.deleteAll();
@@ -414,6 +418,60 @@ class CrmApiTest {
                 .andExpect(jsonPath("$.followUpsDue.length()").value(1))      // won and future are excluded
                 .andExpect(jsonPath("$.followUpsDue[0].name").value("Open"))
                 .andExpect(jsonPath("$.followUpsDue[0].categoryName").value("Clinics"));
+    }
+
+    // ---------- projects ----------
+
+    @Test
+    void aProjectKeepsAChecklistForItsClient() throws Exception {
+        long lead = newCompany(newCategory("Clinics"), "\"name\":\"Sol\"");
+        String body = mvc.perform(json(post("/api/projects"), "{\"name\":\"Site\",\"companyId\":" + lead + ",\"steps\":[\"Briefing\",\"Design\"]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.companyName").value("Sol"))
+                .andExpect(jsonPath("$.categoryName").value("Clinics"))
+                .andExpect(jsonPath("$.tasks.length()").value(2))
+                .andReturn().getResponse().getContentAsString();
+        long id = idOf(body);
+        long task = projectTasks.findByProjectIdOrderByIdAsc(id).getFirst().getId();
+
+        mvc.perform(json(patch("/api/projects/" + id + "/tasks/" + task), "{\"done\":true}"))
+                .andExpect(jsonPath("$.tasks[0].done").value(true));
+        mvc.perform(json(post("/api/projects/" + id + "/tasks"), "{\"title\":\" Photos \"}"))
+                .andExpect(jsonPath("$.tasks[2].title").value("Photos"));
+        mvc.perform(authed(delete("/api/projects/" + id + "/tasks/" + task)))
+                .andExpect(jsonPath("$.tasks.length()").value(2));
+
+        // Deleting the client keeps the project, without a client, and it can still be edited.
+        mvc.perform(authed(delete("/api/companies/" + lead))).andExpect(status().isNoContent());
+        mvc.perform(authed(get("/api/projects"))).andExpect(jsonPath("$[0].companyId").doesNotExist());
+        mvc.perform(json(put("/api/projects/" + id), "{\"name\":\"Old site\",\"deadline\":\"2030-01-01\"}"))
+                .andExpect(jsonPath("$.name").value("Old site"));
+
+        mvc.perform(authed(delete("/api/projects/" + id))).andExpect(status().isNoContent());
+        org.junit.jupiter.api.Assertions.assertEquals(0, projectTasks.count());
+    }
+
+    @Test
+    void invalidProjectsAndTasksAreRejected() throws Exception {
+        long category = newCategory("C");
+        long lead = newCompany(category, "\"name\":\"A\"");
+        mvc.perform(json(post("/api/projects"), "{\"name\":\"No client\"}")).andExpect(status().isBadRequest());
+        mvc.perform(json(post("/api/projects"), "{\"name\":\"X\",\"companyId\":99999}")).andExpect(status().isNotFound());
+        mvc.perform(json(post("/api/projects"), "{\"name\":\"X\",\"companyId\":" + lead + ",\"steps\":[\" \"]}"))
+                .andExpect(status().isBadRequest());
+
+        long one = idOf(mvc.perform(json(post("/api/projects"), "{\"name\":\"One\",\"companyId\":" + lead + ",\"steps\":[\"a\"]}"))
+                .andReturn().getResponse().getContentAsString());
+        long two = idOf(mvc.perform(json(post("/api/projects"), "{\"name\":\"Two\",\"companyId\":" + lead + "}"))
+                .andReturn().getResponse().getContentAsString());
+        long taskOfOne = projectTasks.findByProjectIdOrderByIdAsc(one).getFirst().getId();
+        mvc.perform(json(patch("/api/projects/" + two + "/tasks/" + taskOfOne), "{\"done\":true}")).andExpect(status().isNotFound());
+        mvc.perform(json(patch("/api/projects/" + one + "/tasks/" + taskOfOne), "{}")).andExpect(status().isBadRequest());
+
+        // Deleting the whole category keeps the projects too.
+        mvc.perform(authed(delete("/api/categories/" + category))).andExpect(status().isNoContent());
+        mvc.perform(authed(get("/api/projects"))).andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(get("/api/projects")).andExpect(status().isUnauthorized());
     }
 
     @Test

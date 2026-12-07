@@ -13,6 +13,7 @@ import { DataPage } from './features/data/DataPage'
 import { StatsPage } from './features/stats/StatsPage'
 import { DomainsPage } from './features/domains/DomainsPage'
 import { SalesPage } from './features/sales/SalesPage'
+import { ProjectsPage } from './features/projects/ProjectsPage'
 
 // Grab the secret token from the address before the router starts.
 captureTokenFromUrl()
@@ -31,6 +32,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path={ROUTES.stats} element={<StatsPage />} />
             <Route path={ROUTES.sales} element={<SalesPage />} />
             <Route path={ROUTES.domains} element={<DomainsPage />} />
+            <Route path={ROUTES.projects} element={<ProjectsPage />} />
             <Route path={ROUTES.data} element={<DataPage />} />
           </Route>
         </Routes>
