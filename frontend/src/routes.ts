@@ -24,6 +24,7 @@ export const ROUTES = {
   stats: '/estatisticas',
   sales: '/vendas',
   domains: '/dominios',
+  projects: '/projetos',
   data: '/dados-e-copias',
 } as const
 

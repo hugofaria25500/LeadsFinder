@@ -46,6 +46,7 @@ export function Layout() {
         </div>
 
         <NavLink to={ROUTES.home} end className={linkClass}><Icon name="home" /> Início</NavLink>
+        <NavLink to={ROUTES.projects} className={linkClass}><Icon name="note" /> Projetos</NavLink>
         <NavLink to={ROUTES.stats} className={linkClass}><Icon name="chart" /> Estatísticas</NavLink>
         <NavLink to={ROUTES.sales} className={linkClass}><Icon name="euro" /> Vendas</NavLink>
         <NavLink to={ROUTES.domains} className={linkClass}>

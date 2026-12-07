@@ -78,6 +78,31 @@ public final class Dtos {
                                  LocalDate registeredOn, LocalDate expiresOn, BigDecimal annualCost, long daysLeft) {
     }
 
+    // ---------- projects ----------
+
+    public record ProjectRequest(
+            @NotBlank @Size(max = 150) String name,
+            Long companyId,                       // required when creating
+            LocalDate deadline,
+            @Size(max = 2000) String notes,
+            @Size(max = 20) List<@NotBlank @Size(max = 200) String> steps) { // first tasks, only used when creating
+    }
+
+    public record TaskRequest(@NotBlank @Size(max = 200) String title) {
+    }
+
+    public record TaskDoneRequest(@NotNull Boolean done) {
+    }
+
+    public record TaskResponse(Long id, String title, boolean done) {
+    }
+
+    /** daysLeft = days until the deadline (negative once it passed), null without a deadline. */
+    public record ProjectResponse(Long id, String name, Long companyId, String companyName, Long categoryId,
+                                  String categoryName, String categoryColor, LocalDate deadline, Long daysLeft,
+                                  String notes, List<TaskResponse> tasks) {
+    }
+
     // ---------- expenses and finance ----------
 
     public record ExpenseRequest(
