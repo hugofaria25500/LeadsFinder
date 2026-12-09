@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { parseEuros } from './format'
-import { STATUSES } from './types'
+import { NEXT_ACTIONS, STATUSES } from './types'
 
 /*
  * Form validation. The server validates again (never trust the client); this gives instant feedback.
@@ -21,6 +21,7 @@ export const companyFormSchema = z
     notes: z.string().max(2000),
     leadDate: z.string().min(1, 'Indica a data da lead'), // yyyy-mm-dd from the date input
     status: z.enum(STATUSES),
+    nextAction: z.union([z.literal(''), z.enum(NEXT_ACTIONS)]), // '' = none
     nextFollowUp: z.string(), // yyyy-mm-dd from the date input, or empty
   })
   // At least one way to reach the lead.
@@ -57,6 +58,7 @@ export function toRequestBody(v: CompanyFormValues) {
     notes: blankToNull(v.notes),
     leadDate: v.leadDate,
     status: v.status,
+    nextAction: v.nextAction === '' ? null : v.nextAction,
     nextFollowUp: blankToNull(v.nextFollowUp),
   }
 }

@@ -44,4 +44,5 @@ public class Project {
     public void setDeadline(LocalDate deadline) { this.deadline = deadline; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public Instant getCreatedAt() { return createdAt; }
 }

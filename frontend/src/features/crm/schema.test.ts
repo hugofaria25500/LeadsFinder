@@ -3,7 +3,7 @@ import { companyFormSchema, normalizeWebsite, toRequestBody } from './schema'
 
 const valid = {
   categoryId: '1', name: 'Clinica Sol', contactName: '', phone: '912345678', email: '', website: '', location: '', potential: '', saleValue: '',
-  notes: '', leadDate: '2026-01-15', status: 'NEW', nextFollowUp: '',
+  notes: '', leadDate: '2026-01-15', status: 'NEW', nextAction: '', nextFollowUp: '',
 }
 
 /** The error messages the form would list for these values. */
@@ -39,6 +39,12 @@ describe('companyFormSchema', () => {
   it('accepts potential 0 to 10 or empty and rejects the rest', () => {
     for (const ok of ['', '0', '7', '10']) expect(companyFormSchema.safeParse({ ...valid, potential: ok }).success).toBe(true)
     for (const bad of ['11', '-1', 'x']) expect(messages({ ...valid, potential: bad })).toContain('O potencial vai de 0 a 10')
+  })
+
+  it('sends the next action, or null when none is chosen', () => {
+    expect(toRequestBody(companyFormSchema.parse({ ...valid, nextAction: 'CALL' })).nextAction).toBe('CALL')
+    expect(toRequestBody(companyFormSchema.parse(valid)).nextAction).toBeNull()
+    expect(companyFormSchema.safeParse({ ...valid, nextAction: 'DANCE' }).success).toBe(false)
   })
 
   it('rejects a bad email', () => {

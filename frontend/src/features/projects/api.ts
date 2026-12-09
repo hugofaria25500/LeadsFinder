@@ -20,6 +20,7 @@ export interface Project {
   deadline: string | null // yyyy-mm-dd
   daysLeft: number | null // negative once the deadline passed
   notes: string | null
+  createdAt: string // ISO instant
   tasks: Task[]
 }
 

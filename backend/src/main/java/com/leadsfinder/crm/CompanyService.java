@@ -48,9 +48,13 @@ public class CompanyService {
                                 boolean dueOnly, int page, int size, String sortBy, boolean desc) {
         // Clamp the inputs so a client cannot ask for a huge page or a negative one.
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
-        String field = SORTABLE.contains(sortBy) ? sortBy : "updatedAt";
+        // Default: by lead (creation) date. Editing a lead never changes that date, so it never moves in the list.
+        String field = SORTABLE.contains(sortBy) ? sortBy : "leadDate";
+        Sort sort = Sort.by(desc ? Sort.Direction.DESC : Sort.Direction.ASC, field);
+        // Leads of the same day are listed by location A-Z (ignoring case).
+        if (field.equals("leadDate")) sort = sort.and(Sort.by(Sort.Order.asc("location").ignoreCase()));
         // "id" is a tie-breaker: without it, rows with equal values could repeat or vanish between pages.
-        Sort sort = Sort.by(desc ? Sort.Direction.DESC : Sort.Direction.ASC, field).and(Sort.by("id"));
+        sort = sort.and(Sort.by("id"));
         return companies.findAll(filter(categoryId, text, status, from, to, dueOnly), PageRequest.of(Math.max(page, 0), safeSize, sort));
     }
 
@@ -186,6 +190,7 @@ public class CompanyService {
         company.setNotes(blankToNull(r.notes()));
         company.setLeadDate(r.leadDate());
         company.setNextFollowUp(r.nextFollowUp()); // null clears the follow-up
+        company.setNextAction(r.nextAction());     // null clears the next action
         if (r.status() != null) company.setStatus(r.status());
         // Euros -> cents (the DTO allows at most 2 decimals). Kept only for won leads; setStatus already clears it otherwise.
         company.setSaleCents(company.getStatus() == CompanyStatus.WON && r.saleValue() != null

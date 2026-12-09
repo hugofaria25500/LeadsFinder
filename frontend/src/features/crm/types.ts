@@ -1,29 +1,43 @@
 // Types mirroring the backend DTOs, plus the labels and colours the UI uses for them.
 
 // The sales process, in the order a lead normally moves through it.
-export const STATUSES = ['NEW', 'CONTACTED', 'NO_ANSWER', 'MEETING', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'] as const
+export const STATUSES = ['NEW', 'CONTACT_ATTEMPT', 'DECISION_MAKER', 'PREPARING_PROPOSAL', 'PROPOSAL_SENT', 'FOLLOW_UP', 'NEGOTIATION', 'WON', 'LOST'] as const
 export type Status = (typeof STATUSES)[number]
 
 export const STATUS_LABEL: Record<Status, string> = {
   NEW: 'Novo',
-  CONTACTED: 'Contactado',
-  NO_ANSWER: 'Sem resposta',
-  MEETING: 'Reunião marcada',
-  PROPOSAL: 'Proposta enviada',
+  CONTACT_ATTEMPT: 'Tentativa de contacto',
+  DECISION_MAKER: 'Decisor contactado',
+  PREPARING_PROPOSAL: 'A preparar proposta',
+  PROPOSAL_SENT: 'Proposta enviada',
+  FOLLOW_UP: 'Em seguimento',
   NEGOTIATION: 'Em negociação',
   WON: 'Ganho',
   LOST: 'Perdido',
 }
 
+// One line that says exactly when to use each status (shown under the status field).
+export const STATUS_HINT: Record<Status, string> = {
+  NEW: 'Ainda não contactado.',
+  CONTACT_ATTEMPT: 'Ligaste ou escreveste, sem chegar ao decisor.',
+  DECISION_MAKER: 'Falaste com quem decide.',
+  PREPARING_PROPOSAL: 'Aceitaram ver; estás a fazer o site ou a proposta.',
+  PROPOSAL_SENT: 'Link e valores enviados.',
+  FOLLOW_UP: 'Viram a proposta; estás à espera de resposta.',
+  NEGOTIATION: 'Dúvidas, preço, ajustes.',
+  WON: 'Aceitou (a seguir: contrato, onboarding).',
+  LOST: 'Não vai avançar.',
+}
+
 // Full class names (not built dynamically) so Tailwind can see and generate them.
-// Badge = the same solid colour as the status dot (STATUS_DOT, defined below) with dark text.
-// Full class names (not built dynamically) so Tailwind can see and generate them.
+// Badge = the same solid colour as the status dot (STATUS_DOT, defined below) with light text.
 export const STATUS_STYLE: Record<Status, string> = {
   NEW: 'bg-slate-400 text-slate-50',
-  CONTACTED: 'bg-blue-400 text-slate-50',
-  NO_ANSWER: 'bg-orange-400 text-slate-50',
-  MEETING: 'bg-violet-400 text-slate-50',
-  PROPOSAL: 'bg-amber-400 text-slate-50',
+  CONTACT_ATTEMPT: 'bg-blue-400 text-slate-50',
+  DECISION_MAKER: 'bg-sky-400 text-slate-50',
+  PREPARING_PROPOSAL: 'bg-violet-400 text-slate-50',
+  PROPOSAL_SENT: 'bg-amber-400 text-slate-50',
+  FOLLOW_UP: 'bg-orange-400 text-slate-50',
   NEGOTIATION: 'bg-teal-400 text-slate-50',
   WON: 'bg-emerald-400 text-slate-50',
   LOST: 'bg-rose-400 text-slate-50',
@@ -32,13 +46,44 @@ export const STATUS_STYLE: Record<Status, string> = {
 // Solid colour of each status (dots and the pipeline bar on the home page).
 export const STATUS_DOT: Record<Status, string> = {
   NEW: 'bg-slate-400',
-  CONTACTED: 'bg-blue-400',
-  NO_ANSWER: 'bg-orange-400',
-  MEETING: 'bg-violet-400',
-  PROPOSAL: 'bg-amber-400',
+  CONTACT_ATTEMPT: 'bg-blue-400',
+  DECISION_MAKER: 'bg-sky-400',
+  PREPARING_PROPOSAL: 'bg-violet-400',
+  PROPOSAL_SENT: 'bg-amber-400',
+  FOLLOW_UP: 'bg-orange-400',
   NEGOTIATION: 'bg-teal-400',
   WON: 'bg-emerald-400',
   LOST: 'bg-rose-400',
+}
+
+// The one thing you plan to do next with a lead (optional, independent from the status).
+export const NEXT_ACTIONS = ['CALL', 'SEND_MESSAGE', 'REQUEST_INFO', 'PREPARE_PROPOSAL', 'SEND_PROPOSAL', 'PRESENT_PROPOSAL', 'FOLLOW_UP', 'CLOSE', 'AFTER_SALE', 'LATER'] as const
+export type NextAction = (typeof NEXT_ACTIONS)[number]
+
+export const NEXT_ACTION_LABEL: Record<NextAction, string> = {
+  CALL: 'Ligar',
+  SEND_MESSAGE: 'Enviar mensagem',
+  REQUEST_INFO: 'Pedir informações',
+  PREPARE_PROPOSAL: 'Preparar proposta',
+  SEND_PROPOSAL: 'Enviar proposta',
+  PRESENT_PROPOSAL: 'Apresentar proposta',
+  FOLLOW_UP: 'Seguimento',
+  CLOSE: 'Fechar',
+  AFTER_SALE: 'Pós-venda',
+  LATER: 'Voltar mais tarde',
+}
+
+export const NEXT_ACTION_HINT: Record<NextAction, string> = {
+  CALL: 'Primeira chamada ou nova tentativa.',
+  SEND_MESSAGE: 'WhatsApp ou email.',
+  REQUEST_INFO: 'Logótipo, fotos, serviços, contacto do decisor.',
+  PREPARE_PROPOSAL: 'Site ou ajustes.',
+  SEND_PROPOSAL: 'Enviar o link e os valores.',
+  PRESENT_PROPOSAL: 'Chamada, videochamada ou presencial.',
+  FOLLOW_UP: 'Perguntar o que acharam, lembrete, dúvidas.',
+  CLOSE: 'Contrato, pagamento, fatura, publicar o site.',
+  AFTER_SALE: 'Testemunho, indicação, upgrade.',
+  LATER: 'Escolhe a data no "Próximo contacto".',
 }
 
 /** Turns the automatic history line "Status: NEW → MEETING" into readable Portuguese. */
@@ -116,6 +161,7 @@ export interface Company {
   notes: string | null
   leadDate: string // yyyy-mm-dd
   status: Status
+  nextAction: NextAction | null
   nextFollowUp: string | null
   createdAt: string
   updatedAt: string

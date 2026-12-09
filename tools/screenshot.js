@@ -55,11 +55,11 @@ async function seed() {
     await api('/api/companies', { categoryId: restaurants.id, name: `Restaurante ${potential}`, phone: '912000000', leadDate: '2026-12-01', status: 'NEW', potential })
   }
   const leads = [
-    ['Clínica Sol', 'Maria Costa', '912345678', 'maria@clinicasol.pt', 'https://www.clinicasol.pt', 'Porto', 8, '2026-11-20', 'CONTACTED', '2026-11-25', 'Site desatualizado'],
+    ['Clínica Sol', 'Maria Costa', '912345678', 'maria@clinicasol.pt', 'https://www.clinicasol.pt', 'Porto', 8, '2026-11-20', 'CONTACT_ATTEMPT', '2026-11-25', 'Site desatualizado'],
     ['Dental Lua', 'João Pires', '961222333', 'geral@dentallua.pt', null, 'Braga', 5, '2026-11-28', 'NEW', null, null],
     ['Oral Care Porto', null, '220111222', null, 'https://oralcare.pt', 'Porto', 9, '2026-12-01', 'NEGOTIATION', '2026-12-10', 'Quer marcações online'],
-    ['Sorriso Perfeito', 'Ana Dias', null, 'ana@sorriso.pt', 'https://sorriso.pt', null, 2, '2026-10-05', 'NO_ANSWER', '2026-12-01', null],
-    ['Clínica do Parque', 'Rui Alves', '939888777', null, null, 'Lisboa', null, '2026-12-02', 'MEETING', '2026-12-05', null],
+    ['Sorriso Perfeito', 'Ana Dias', null, 'ana@sorriso.pt', 'https://sorriso.pt', null, 2, '2026-10-05', 'FOLLOW_UP', '2026-12-01', null],
+    ['Clínica do Parque', 'Rui Alves', '939888777', null, null, 'Lisboa', null, '2026-12-02', 'DECISION_MAKER', '2026-12-05', null],
     ['Vita Clínica', 'Sara Melo', '918000111', 'sara@vita.pt', 'https://vita.pt', 'Faro', 7, '2026-09-12', 'WON', null, null],
   ]
   for (const [name, contactName, phone, email, website, location, potential, leadDate, status, nextFollowUp, notes] of leads) {

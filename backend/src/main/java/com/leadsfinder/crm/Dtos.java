@@ -100,7 +100,7 @@ public final class Dtos {
     /** daysLeft = days until the deadline (negative once it passed), null without a deadline. */
     public record ProjectResponse(Long id, String name, Long companyId, String companyName, Long categoryId,
                                   String categoryName, String categoryColor, LocalDate deadline, Long daysLeft,
-                                  String notes, List<TaskResponse> tasks) {
+                                  String notes, Instant createdAt, List<TaskResponse> tasks) {
     }
 
     // ---------- expenses and finance ----------
@@ -160,18 +160,19 @@ public final class Dtos {
             @Size(max = 2000) String notes,
             @NotNull LocalDate leadDate,
             CompanyStatus status,
+            NextAction nextAction,
             LocalDate nextFollowUp) {
     }
 
     public record CompanyResponse(
             Long id, Long categoryId, String name, String contactName, String phone, String email, String website,
             String location, Integer potential, BigDecimal saleValue, String notes, LocalDate leadDate, CompanyStatus status,
-            LocalDate nextFollowUp, Instant createdAt, Instant updatedAt) {
+            NextAction nextAction, LocalDate nextFollowUp, Instant createdAt, Instant updatedAt) {
 
         public static CompanyResponse from(Company c) {
             return new CompanyResponse(c.getId(), c.getCategoryId(), c.getName(), c.getContactName(), c.getPhone(),
                     c.getEmail(), c.getWebsite(), c.getLocation(), c.getPotential(), Company.euros(c.getSaleCents()), c.getNotes(), c.getLeadDate(), c.getStatus(),
-                    c.getNextFollowUp(), c.getCreatedAt(), c.getUpdatedAt());
+                    c.getNextAction(), c.getNextFollowUp(), c.getCreatedAt(), c.getUpdatedAt());
         }
     }
 

@@ -44,7 +44,7 @@ public class CompanyController {
             @RequestParam(defaultValue = "false") boolean dueOnly,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size,
-            @RequestParam(defaultValue = "updatedAt") String sort,
+            @RequestParam(defaultValue = "leadDate") String sort,
             @RequestParam(defaultValue = "true") boolean desc) {
         return PageResponse.of(service.search(categoryId, q, status, from, to, dueOnly, page, size, sort, desc), CompanyResponse::from);
     }

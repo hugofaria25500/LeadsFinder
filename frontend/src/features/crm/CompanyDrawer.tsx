@@ -6,7 +6,7 @@ import { Button, Drawer, Field, fieldClass } from '../../components/ui'
 import { addNote, clearNotes, deleteCompany, deleteNote, getCompany, listCategories, listNotes, saveCompany } from './api'
 import { formatDateTime, formatPhone, todayIso } from './format'
 import { companyFormSchema, type CompanyFormInput, type CompanyFormValues } from './schema'
-import { STATUSES, STATUS_LABEL, describeNote, potentialStyle } from './types'
+import { NEXT_ACTIONS, NEXT_ACTION_HINT, NEXT_ACTION_LABEL, STATUSES, STATUS_HINT, STATUS_LABEL, type NextAction, describeNote, potentialStyle } from './types'
 import { Icon, type IconName } from '../../components/icons'
 
 interface Props {
@@ -29,7 +29,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
     resolver: zodResolver(companyFormSchema),
     defaultValues: {
       categoryId: String(categoryId), name: '', contactName: '', phone: '', email: '', website: '', location: '', potential: '', saleValue: '',
-      notes: '', leadDate: todayIso(), status: 'NEW', nextFollowUp: '', // new leads start dated today
+      notes: '', leadDate: todayIso(), status: 'NEW', nextAction: '', nextFollowUp: '', // new leads start dated today
     },
   })
 
@@ -44,7 +44,7 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
       categoryId: String(c.categoryId), name: c.name, contactName: c.contactName ?? '', phone: formatPhone(c.phone ?? ''),
       email: c.email ?? '', website: c.website ?? '', location: c.location ?? '', potential: c.potential == null ? '' : String(c.potential),
       saleValue: c.saleValue == null ? '' : String(c.saleValue).replace('.', ','), notes: c.notes ?? '',
-      leadDate: c.leadDate, status: c.status, nextFollowUp: c.nextFollowUp ?? '',
+      leadDate: c.leadDate, status: c.status, nextAction: c.nextAction ?? '', nextFollowUp: c.nextFollowUp ?? '',
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadedId, fresh, reset])
@@ -111,11 +111,19 @@ export function CompanyDrawer({ target, categoryId, onClose }: Props) {
               <select className={fieldClass} {...register('status')}>
                 {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
               </select>
+              <p className="mt-1 text-xs text-slate-500">{STATUS_HINT[watch('status')]}</p>
             </Field>
-            <Field label="Próximo contacto" error={errors.nextFollowUp?.message}>
-              <input type="date" className={fieldClass} {...register('nextFollowUp')} />
+            <Field label="Próxima ação">
+              <select className={fieldClass} {...register('nextAction')}>
+                <option value="">—</option>
+                {NEXT_ACTIONS.map((a) => <option key={a} value={a}>{NEXT_ACTION_LABEL[a]}</option>)}
+              </select>
+              <p className="mt-1 text-xs text-slate-500">{watch('nextAction') ? NEXT_ACTION_HINT[watch('nextAction') as NextAction] : 'O que vais fazer a seguir.'}</p>
             </Field>
           </div>
+          <Field label="Próximo contacto" error={errors.nextFollowUp?.message}>
+            <input type="date" className={fieldClass} {...register('nextFollowUp')} />
+          </Field>
           {/* Only a won lead has something to report: how much it was sold for. */}
           {watch('status') === 'WON' && (
             <Field label="Valor da venda (€)" error={errors.saleValue?.message}>

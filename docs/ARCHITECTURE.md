@@ -11,7 +11,7 @@ A single Java process is both the web server and the API.
 
 ## Data model (Flyway V7)
 `categories` (name, colour) → `companies` (a **lead**: the company *is* the opportunity; required: company, category, lead date and a phone or an email;
-optional: contact person, website, notes, next contact, and the sale value in euros (V13, stored as cents, kept only while the status is WON, typed in the lead form); status NEW / CONTACTED / NO_ANSWER / MEETING / PROPOSAL / NEGOTIATION / WON / LOST)
+optional: contact person, website, notes, next contact, and the sale value in euros (V13, stored as cents, kept only while the status is WON, typed in the lead form); status NEW / CONTACT_ATTEMPT / DECISION_MAKER / PREPARING_PROPOSAL / PROPOSAL_SENT / FOLLOW_UP / NEGOTIATION / WON / LOST, and an optional next action CALL / SEND_MESSAGE / REQUEST_INFO / PREPARE_PROPOSAL / SEND_PROPOSAL / PRESENT_PROPOSAL / FOLLOW_UP / CLOSE / AFTER_SALE / LATER (V17 renamed the old statuses and filled the action; the list sorts by lead date, then location A-Z, so editing never moves a lead))
 → `company_notes` (your history entries + automatic "status changed" lines). The UI calls them "leads"; the code keeps the
 name `Company`. Migrations V1–V5 belong to the earlier lead-finder design; V6 drops those tables; V7 turns "opportunity" into "notes", removes the value and adds the lead date.
 `expenses` (V14: name, amount in cents, start date, ONCE/MONTHLY/YEARLY, optional end date, optional lead) are the business costs; `Expense.occursIn(month)` is the single rule used for totals, the monthly chart and the per-sale cost (`/api/expenses`, `/api/finance`). Deleting a lead keeps its costs and unlinks them.
