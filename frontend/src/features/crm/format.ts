@@ -55,3 +55,6 @@ export function initials(name: string): string {
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })
 }
+
+/** "2026-12-02T05:20:06Z" -> "02/12/2026": only the day, in the user's timezone. */
+export const formatDay = (iso: string): string => new Date(iso).toLocaleDateString('pt-PT')

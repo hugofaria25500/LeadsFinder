@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Icon } from '../../components/icons'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui'
-import { formatDate } from '../crm/format'
+import { formatDate, formatDay } from '../crm/format'
 import { COLOR_STYLE } from '../crm/types'
 import { listProjects } from './api'
 import { NewProjectDialog } from './NewProjectDialog'
@@ -76,11 +76,17 @@ export function ProjectsPage() {
 
                   <p className="truncate text-sm text-slate-600">{next ? `A seguir: ${next.title}` : total > 0 ? 'Tudo feito' : 'Sem tarefas'}</p>
 
-                  {deadline && p.deadline && (
-                    <p className={`mt-auto flex items-center gap-1.5 text-xs ${deadline.style}`}>
-                      <Icon name="calendar" className="h-3.5 w-3.5" /> {formatDate(p.deadline)} · {deadline.label}
+                  {/* Creation date always; deadline only when there is one. */}
+                  <div className="mt-auto space-y-1 text-xs">
+                    <p className="flex items-center gap-1.5 text-slate-500">
+                      <Icon name="clock" className="h-3.5 w-3.5" /> Criado em {formatDay(p.createdAt)}
                     </p>
-                  )}
+                    {deadline && p.deadline && (
+                      <p className={`flex items-center gap-1.5 ${deadline.style}`}>
+                        <Icon name="calendar" className="h-3.5 w-3.5" /> Prazo {formatDate(p.deadline)} · {deadline.label}
+                      </p>
+                    )}
+                  </div>
                 </Card>
               )
             })}

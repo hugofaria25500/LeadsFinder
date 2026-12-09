@@ -121,6 +121,7 @@ public class ProjectService {
                 p.getDeadline(),
                 p.getDeadline() == null ? null : ChronoUnit.DAYS.between(LocalDate.now(), p.getDeadline()),
                 p.getNotes(),
+                p.getCreatedAt(),
                 list.stream().map(t -> new TaskResponse(t.getId(), t.getTitle(), t.isDone())).toList());
     }
 }

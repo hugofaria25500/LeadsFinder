@@ -6,6 +6,15 @@ what was built, decisions and why, what was NOT verified, and what is still open
 Details of the design are in `ARCHITECTURE.md`; ideas not built yet are in `IDEAS.md`.
 
 ## 2026-12-09
+- **Estados novos + Próxima ação** (V17): 9 estados (Novo, Tentativa de contacto, Decisor contactado, A preparar proposta,
+  Proposta enviada, Em seguimento, Em negociação, Ganho, Perdido) com uma frase de ajuda no formulário, e um campo opcional
+  "Próxima ação" (10 opções). Data fix: CONTACTED/NO_ANSWER → Tentativa de contacto, MEETING → Decisor contactado,
+  PROPOSAL → Proposta enviada; a próxima ação foi preenchida a partir do estado antigo; o histórico automático foi reescrito.
+- Lista de leads: coluna "Criada em" (data da lead) no lugar da data de próximo contacto (que passou a aparecer por baixo da
+  próxima ação). Ordem por omissão: data da lead (nova → antiga) e depois localização A-Z; editar uma lead não a muda de sítio.
+- Card de projeto: mostra "Criado em" e o prazo.
+- Not verified: the migration on the user's real database (only on sample rows + empty test DB); clicking through the UI.
+- Open: new leads start with no next action; restart `dev.bat` after merging (new migration).
 - Created this log and made it part of the workflow (`CLAUDE.md`, `new-feature-branch` skill, `CLAUDE-SETUP.md`).
 - Open: the user ran `npm run portable` from the repo root and got ENOENT. It must be run from `packaging/`
   (`cd packaging && npm run portable`, after clicking "Sair" in the installed app).

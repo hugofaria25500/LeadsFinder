@@ -50,6 +50,10 @@ public class Company {
     @Column(name = "next_follow_up")
     private LocalDate nextFollowUp;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "next_action")
+    private NextAction nextAction;  // what to do next (null = nothing chosen)
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -101,6 +105,8 @@ public class Company {
     public void setSaleCents(Long saleCents) { this.saleCents = saleCents; }
     public LocalDate getNextFollowUp() { return nextFollowUp; }
     public void setNextFollowUp(LocalDate nextFollowUp) { this.nextFollowUp = nextFollowUp; }
+    public NextAction getNextAction() { return nextAction; }
+    public void setNextAction(NextAction nextAction) { this.nextAction = nextAction; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

@@ -43,7 +43,7 @@ describe('lead display helpers', () => {
   })
 
   it('makes the automatic status note readable', () => {
-    expect(describeNote('Status: NEW → MEETING')).toBe('Estado: Novo → Reunião marcada')
+    expect(describeNote('Status: NEW → DECISION_MAKER')).toBe('Estado: Novo → Decisor contactado')
     expect(describeNote('my own note')).toBe('my own note')
   })
 })

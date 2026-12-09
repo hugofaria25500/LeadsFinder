@@ -166,6 +166,41 @@ class CrmApiTest {
     }
 
     @Test
+    void nextActionIsSavedAndRejectedWhenUnknown() throws Exception {
+        long cat = newCategory("N");
+        long id = newCompany(cat, "\"name\":\"A\",\"nextAction\":\"CALL\"");
+        mvc.perform(authed(get("/api/companies/" + id))).andExpect(jsonPath("$.nextAction").value("CALL"));
+        // saving again without it clears it
+        mvc.perform(json(put("/api/companies/" + id), "{\"categoryId\":" + cat + ",\"name\":\"A\",\"phone\":\"9\",\"leadDate\":\"2026-01-15\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.nextAction").doesNotExist());
+        mvc.perform(json(post("/api/companies"), "{\"categoryId\":" + cat + ",\"name\":\"X\",\"phone\":\"9\",\"leadDate\":\"2026-01-15\",\"nextAction\":\"DANCE\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void defaultOrderIsLeadDateThenLocationAndEditingDoesNotMoveALead() throws Exception {
+        long cat = newCategory("O");
+        newCompany(cat, "\"name\":\"Old\",\"leadDate\":\"2026-01-01\",\"location\":\"Aveiro\"");
+        newCompany(cat, "\"name\":\"NewPorto\",\"leadDate\":\"2026-02-01\",\"location\":\"porto\"");
+        long braga = newCompany(cat, "\"name\":\"NewBraga\",\"leadDate\":\"2026-02-01\",\"location\":\"Braga\"");
+        String before = names(mvc.perform(authed(get("/api/companies?categoryId=" + cat))).andReturn().getResponse().getContentAsString());
+        org.junit.jupiter.api.Assertions.assertEquals("NewBraga,NewPorto,Old", before); // newest day first, then location A-Z
+
+        // editing a lead changes updatedAt but must not change the order
+        mvc.perform(json(put("/api/companies/" + braga), "{\"categoryId\":" + cat + ",\"name\":\"NewBraga\",\"phone\":\"9\",\"leadDate\":\"2026-02-01\",\"location\":\"Braga\",\"notes\":\"edited\"}"))
+                .andExpect(status().isOk());
+        String after = names(mvc.perform(authed(get("/api/companies?categoryId=" + cat))).andReturn().getResponse().getContentAsString());
+        org.junit.jupiter.api.Assertions.assertEquals(before, after);
+    }
+
+    private static String names(String json) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"name\":\"([^\"]+)\"").matcher(json);
+        java.util.List<String> out = new java.util.ArrayList<>();
+        while (m.find()) out.add(m.group(1));
+        return String.join(",", out);
+    }
+
+    @Test
     void paginationIsStableWhenSortValuesTie() throws Exception {
         long cat = newCategory("C");
         for (int i = 0; i < 5; i++) newCompany(cat, "\"name\":\"Same\"");
@@ -186,14 +221,14 @@ class CrmApiTest {
     void statusChangesAddAutomaticTimelineEntries() throws Exception {
         long id = newCompany(newCategory("C"), "\"name\":\"A\"");
 
-        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"MEETING\"}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("MEETING"));
-        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"MEETING\"}")); // same again: no new entry
+        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"DECISION_MAKER\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DECISION_MAKER"));
+        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"DECISION_MAKER\"}")); // same again: no new entry
 
         mvc.perform(authed(get("/api/companies/" + id + "/notes")))
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].automatic").value(true))
-                .andExpect(jsonPath("$[0].content").value("Status: NEW → MEETING"));
+                .andExpect(jsonPath("$[0].content").value("Status: NEW → DECISION_MAKER"));
     }
 
     @Test
@@ -395,7 +430,7 @@ class CrmApiTest {
     void clearingTheHistoryRemovesAllEntriesButKeepsTheLead() throws Exception {
         long id = newCompany(newCategory("C"), "\"name\":\"A\"");
         mvc.perform(json(post("/api/companies/" + id + "/notes"), "{\"content\":\"Called\"}")).andExpect(status().isCreated());
-        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"MEETING\"}")); // adds an automatic line
+        mvc.perform(json(patch("/api/companies/" + id + "/status"), "{\"status\":\"DECISION_MAKER\"}")); // adds an automatic line
 
         mvc.perform(authed(delete("/api/companies/" + id + "/notes"))).andExpect(status().isNoContent());
 

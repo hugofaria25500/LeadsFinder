@@ -10,12 +10,12 @@ import { CategoryDialog } from './CategoryDialog'
 import { CompanyDrawer } from './CompanyDrawer'
 import { formatDate, formatPhone, initials, isOverdue } from './format'
 import { StatusSelect } from './StatusSelect'
-import { COLOR_STYLE, STATUSES, STATUS_DOT, STATUS_LABEL, avatarColor, potentialStyle, type Company, type Status } from './types'
+import { COLOR_STYLE, NEXT_ACTION_LABEL, STATUSES, STATUS_DOT, STATUS_LABEL, avatarColor, potentialStyle, type Company, type Status } from './types'
 
 const SORTS = [
-  { value: 'updatedAt', label: 'Mais recentes', desc: true },
-  { value: 'leadDate', label: 'Data da lead (nova → antiga)', desc: true },
-  { value: 'leadDate', label: 'Data da lead (antiga → nova)', desc: false },
+  // Same-day leads are always listed by location A-Z (done by the server); editing a lead never moves it.
+  { value: 'leadDate', label: 'Criação (nova → antiga) + localização', desc: true },
+  { value: 'leadDate', label: 'Criação (antiga → nova) + localização', desc: false },
   { value: 'potential', label: 'Maior potencial', desc: true },
   { value: 'name', label: 'Empresa (A-Z)', desc: false },
   { value: 'nextFollowUp', label: 'Próximo contacto', desc: false },
@@ -173,7 +173,7 @@ export function CategoryPage() {
       {(all.length > 0 || filtering) && (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[46rem] text-left text-sm">
+            <table className="w-full min-w-[52rem] text-left text-sm">
               <thead className="border-b border-white/5 bg-slate-50/60 text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-4 py-3.5 font-medium">Empresa</th>
@@ -182,7 +182,8 @@ export function CategoryPage() {
                   <th className="px-3 py-3.5 font-medium">Localização</th>
                   <th className="px-3 py-3.5 text-center font-medium">Potencial</th>
                   <th className="px-3 py-3.5 font-medium">Estado</th>
-                  <th className="px-3 py-3.5 font-medium">Próx. contacto</th>
+                  <th className="px-3 py-3.5 font-medium">Próxima ação</th>
+                  <th className="px-3 py-3.5 font-medium">Criada em</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -191,7 +192,7 @@ export function CategoryPage() {
                     onStatus={(status) => move.mutate({ id: c.id, status })} />
                 ))}
                 {visible.length === 0 && (
-                  <tr><td colSpan={7} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
+                  <tr><td colSpan={8} className="px-4 py-12 text-center text-slate-400">Nenhuma lead corresponde aos filtros.</td></tr>
                 )}
               </tbody>
             </table>
@@ -256,9 +257,16 @@ function Row({ lead: c, onOpen, onStatus }: { lead: Company; onOpen: () => void;
         )}
       </td>
       <td className="px-3 py-3"><StatusSelect value={c.status} onChange={onStatus} /></td>
-      <td className={`whitespace-nowrap px-3 py-3 ${isOverdue(c.nextFollowUp) ? 'font-medium text-rose-500' : 'text-slate-600'}`}>
-        {c.nextFollowUp ? formatDate(c.nextFollowUp) : dash}
+      {/* The next contact date still exists in the lead form; it shows here (red when overdue) under the action. */}
+      <td className="px-3 py-3 text-slate-600">
+        <span className="block whitespace-nowrap">{c.nextAction ? NEXT_ACTION_LABEL[c.nextAction] : dash}</span>
+        {c.nextFollowUp && (
+          <span className={`block whitespace-nowrap text-xs ${isOverdue(c.nextFollowUp) ? 'font-medium text-rose-500' : 'text-slate-500'}`}>
+            {formatDate(c.nextFollowUp)}
+          </span>
+        )}
       </td>
+      <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatDate(c.leadDate)}</td>
     </tr>
   )
 }
