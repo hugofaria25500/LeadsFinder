@@ -2,7 +2,7 @@
 
 ## Project
 Simple local CRM (category > company, the company is the opportunity). React/TS/Tailwind UI served by a Spring Boot + SQLite backend; runs in the browser, started by LeadsFinder.bat.
-Design: `docs/ARCHITECTURE.md`. Why each agent/skill exists: `docs/CLAUDE-SETUP.md`. Product ideas: `docs/IDEAS.md`.
+Design: `docs/ARCHITECTURE.md`. Why each agent/skill exists: `docs/CLAUDE-SETUP.md`. Product ideas: `docs/IDEAS.md`. History of past sessions: `docs/SESSIONS.md` (read it first).
 The UI says "lead"; in code a lead is the `Company` entity. Dev ports: backend 47821, frontend 47822.
 
 ## Rules
@@ -13,6 +13,7 @@ The UI says "lead"; in code a lead is the `Company` entity. Dev ports: backend 4
   SSRF protection on any URL fetch, no secrets in git, no `dangerouslySetInnerHTML`.
 - Commit messages: short imperative subject (`feat: ...`, `chore: ...`, `fix: ...`).
 - Use the skills: `new-feature-branch` (every change), `add-lead-field`, `visual-check` (look at UI changes before the PR), `add-endpoint`, `add-react-feature`.
+- Keep `docs/SESSIONS.md` current: before the last PR of a session add that day's summary (done, decisions, not verified, open).
 - A change is done when it was verified (tests + screenshots) and the report says what was NOT verified.
 
 ## Environment notes (Windows)
