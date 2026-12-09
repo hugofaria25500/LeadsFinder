@@ -43,5 +43,8 @@ A skill is a reusable recipe loaded when its description matches the task.
 - Lesson baked in: a long-running dev backend does not see new migrations, so changes that need a restart must say so.
 - `docs/IDEAS.md` keeps ranked product ideas so "what next" is a decision, not a guess.
 
+- `docs/SESSIONS.md` (2026-12-09): a newest-first log of what each session did. Chat memory does not carry over, so a new session reads it to know
+  the state; the `new-feature-branch` skill and `CLAUDE.md` make updating it part of every change.
+
 ## Maintenance
 When a rule keeps being repeated in chat, move it into `CLAUDE.md` or a skill and add a line here explaining why.
